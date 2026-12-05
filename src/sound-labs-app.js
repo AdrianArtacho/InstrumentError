@@ -7,11 +7,11 @@ const COPY = {
   de: {
     skip: 'Zum Klanglabor', overview: 'Übersicht', strings: 'Saitenlabor', winds: 'Ventillabor', percussion: 'Schlaglabor',
     series: 'KLANGLABORE', title: 'Wie Instrumente klingen',
-    description: 'Zupfe eine Saite, verfolge den Luftweg durch Ventile oder spanne ein Trommelfell. Verändere etwas und vergleiche, was du siehst und hörst.',
+    description: 'Zupfe eine Saite, verfolge den Luftweg durch Ventile und Züge oder spanne ein Trommelfell. Verändere etwas und vergleiche, was du siehst und hörst.',
     models: 'Die Klänge werden aus vereinfachten akustischen Modellen erzeugt.', open: 'Labor öffnen',
-    'strings-topic': 'SAITEN · FLAGEOLETTS', 'winds-topic': 'BLECHBLÄSER · VENTILE', 'percussion-topic': 'SCHLAGWERK · MEMBRAN',
+    'strings-topic': 'SAITEN · FLAGEOLETTS', 'winds-topic': 'BLECHBLÄSER · NATURTONREIHE', 'percussion-topic': 'SCHLAGWERK · MEMBRAN',
     'strings-detail': 'Verkürze die schwingende Saite, berühre einen Knoten und höre, welche Teiltöne beim Zupfen übrig bleiben.',
-    'winds-detail': 'Drücke die Ventile einer Trompete. Verfolge den aktiven Rohrweg und höre, wie sich die Tonhöhe ändert.',
+    'winds-detail': 'Drücke die Ventile oder bewege den Posaunenzug. Verfolge den Luftweg und spiele die Teiltöne bei gleichem Griff.',
     'percussion-detail': 'Verändere die Fellspannung, vergleiche die Moden eines Klangstabs und höre Schwebungen zwischen zwei Tönen.',
     membrane: 'Membran', bar: 'Klangstab', beats: 'Schwebung', experiments: 'Schlaglabor-Experimente',
     'membrane-detail': 'Ändere Spannung, Durchmesser und Flächenmasse. Tippe auf das Fell, um den Klang am gewählten Anschlagort zu hören.',
@@ -24,11 +24,11 @@ const COPY = {
   en: {
     skip: 'Skip to sound lab', overview: 'Overview', strings: 'String lab', winds: 'Valve lab', percussion: 'Percussion lab',
     series: 'SOUND LABS', title: 'How instruments make sound',
-    description: 'Pluck a string, trace the air through a valve, or tighten a drumhead. Change one thing and compare what you see and hear.',
+    description: 'Pluck a string, trace the air through brass tubing, or tighten a drumhead. Change one thing and compare what you see and hear.',
     models: 'The sounds are synthesized from simplified acoustic models.', open: 'Open lab',
-    'strings-topic': 'STRINGS · HARMONICS', 'winds-topic': 'BRASS · VALVES', 'percussion-topic': 'PERCUSSION · MEMBRANE',
+    'strings-topic': 'STRINGS · HARMONICS', 'winds-topic': 'BRASS · HARMONIC SERIES', 'percussion-topic': 'PERCUSSION · MEMBRANE',
     'strings-detail': 'Shorten the vibrating string, touch a node, and hear which partials remain when you pluck.',
-    'winds-detail': 'Press the valves on a trumpet. Follow the active tubing and hear the pitch change.',
+    'winds-detail': 'Press the valves or move the trombone slide. Follow the air path and play the partials at the same fingering.',
     'percussion-detail': 'Change the tension of a drumhead, compare the modes of a bar, and hear beats between two tones.',
     membrane: 'Membrane', bar: 'Bar', beats: 'Beats', experiments: 'Percussion experiments',
     'membrane-detail': 'Change tension, diameter and mass per area. Strike the head at different spots to hear the result.',
@@ -46,7 +46,7 @@ const LABS = {
     graphic: '<path d="M22 65H262" stroke="#90a497" stroke-dasharray="3 5"/><path d="M22 65Q61 12 102 65T182 65T262 65" stroke="#286857" stroke-width="2.5"/><path d="M22 46v38m240-38v38" stroke="#294940" stroke-width="3"/><g fill="#a45831" stroke="#eaf1e9" stroke-width="2"><circle cx="102" cy="65" r="5"/><circle cx="182" cy="65" r="5"/></g>',
   },
   winds: {
-    load: async () => (await import('./lab-winds.js?v=1.11.0')).mountWindsLab,
+    load: async () => (await import('./lab-winds.js?v=1.12.0')).mountWindsLab,
     source: ['Blasinstrumente und Mikrotöne', 'https://github.com/AdrianArtacho/a09/tree/main/sandbox/blasinstrumente-mikrotoene'],
     graphic: '<path d="M16 43H253m-190 0v48q0 12 12 12h13q12 0 12-12V43m29 0v48q0 12 12 12h13q12 0 12-12V43m27 0v48q0 12 12 12h13q12 0 12-12V43" stroke="#98a799" stroke-width="5"/><path d="M16 43H129v48q0 12 12 12h13q12 0 12-12V43h87" stroke="#286857" stroke-width="5"/><path d="M252 43q12-4 18-14v28q-6-10-18-14Z" fill="#286857"/><path d="M62 24h39m28 0h38m27 0h38" stroke="#a45831" stroke-width="3"/>',
   },
@@ -180,7 +180,15 @@ async function render() {
   try {
     const mount = await (lab === 'percussion' ? PERCUSSION[experiment] : LABS[lab].load)();
     if (version !== turn) return;
-    const mounted = mount(content, { language, play: audio.play, stop: audio.stop });
+    const windOptions = lab === 'winds' ? {
+      instrument: new URLSearchParams(location.search).get('brass'),
+      onInstrumentChange(instrument) {
+        const url = new URL(location.href);
+        url.searchParams.set('brass', instrument);
+        window.history.replaceState(window.history.state, '', url);
+      },
+    } : {};
+    const mounted = mount(content, { language, play: audio.play, stop: audio.stop, ...windOptions });
     cleanup = typeof mounted === 'function' ? mounted : mounted?.destroy?.bind(mounted);
   } catch (error) {
     console.error(error);

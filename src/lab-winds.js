@@ -1,28 +1,11 @@
 import { noteName } from './instruments.js';
+import { BRASS_INSTRUMENTS, brassResonance } from './lab-brass-model.js?v=1.12.0';
+import { renderBrassDiagram, updateBrassDiagram } from './lab-brass-diagram.js?v=1.12.0';
+import { brassKeyAction } from './lab-brass-keys.js?v=1.12.0';
 
-const VALVE_STEPS = [2, 1, 3];
-const BASE_MIDI = 46; // B♭2: ideal reference for the open B♭ trumpet series.
-const midiHz = midi => 440 * 2 ** ((midi - 69) / 12);
-const BASE_LENGTH = 343 / (2 * midiHz(BASE_MIDI)); // effective model length at c = 343 m/s
+const PARTIAL_COUNT = 16;
 
-/** Each slide is sized to its interval alone. At a fixed partial f ∝ 1/L. */
-export function brassValveModel(pressed, partial) {
-  const active = VALVE_STEPS.filter((_, i) => pressed[i]);
-  const semitones = active.reduce((sum, n) => sum + n, 0);
-  const addedRatio = active.reduce((sum, n) => sum + (2 ** (n / 12) - 1), 0);
-  const lengthRatio = 1 + addedRatio;
-  const idealRatio = 2 ** (semitones / 12);
-  const openFrequency = midiHz(BASE_MIDI) * partial;
-  const targetMidi = BASE_MIDI + Math.round(12 * Math.log2(partial)) - semitones;
-  const targetFrequency = midiHz(targetMidi);
-  const frequency = openFrequency / lengthRatio;
-  return {
-    semitones, addedRatio, lengthRatio, idealRatio, frequency, targetMidi, targetFrequency, openFrequency,
-    length: BASE_LENGTH * lengthRatio, addedLength: BASE_LENGTH * addedRatio,
-    valveCents: 1200 * Math.log2(idealRatio / lengthRatio),
-    pitchCents: 1200 * Math.log2(frequency / targetFrequency),
-  };
-}
+export const brassValveModel = (pressed, partial) => brassResonance('trumpet', { pressed, partial });
 
 export function brassSoundModes(frequency) {
   const relative = [1, .52, .31, .19, .095, .052, .029];
@@ -31,186 +14,208 @@ export function brassSoundModes(frequency) {
 
 const COPY = {
   de: {
-    valve: 'Ventil', valves: 'Ventile drücken', intervals: ['Ganzton', 'Halbton', 'kleine Terz'],
-    partial: 'Teilton der Naturtonreihe', ordinal: n => n + '. Teilton', reset: 'Ventile lösen',
+    instrument: 'Instrument', names: { trumpet: 'B-Trompete', horn: 'F-Horn', trombone: 'Tenorposaune', tuba: 'F-Tuba' },
+    diagram: name => `Schematischer Schnitt · ${name}`, mouth: 'Mundstück', bell: 'Schallbecher', slide: 'Zug', rotary: 'Drehventil',
+    valve: 'Ventil', valves: 'Ventile drücken', intervals: ['Ganzton', 'Halbton', 'kleine Terz', 'Quarte'],
+    valveInstruction: 'Schalte Zusatzrohre mit den Tasten hier oder direkt im Schema zu.', reset: 'Ventile lösen',
+    slideTitle: 'Zug einstellen', slideInstruction: 'Jede Position senkt dieselbe Naturtonreihe um einen weiteren Halbton.',
+    slideHelp: 'Am Zugregler bewegen die Pfeile den Zug; mit den Ziffern spielst du die Teiltöne.',
+    position: 'Zugposition', slideRoute: n => `Position ${n} von 7`,
+    addedSlide: 'gegenüber Zugposition 1',
+    partial: 'Teiltöne', ordinal: n => n + '. Teilton', pedal: 'Grundton (1. Teilton)',
+    partialInstruction: 'Wechsle den Teilton, ohne den Griff oder die Zugposition zu ändern.',
+    keys: 'Tastenkürzel', arrowKeys: '↑ ↓ ← → wechseln und spielen', digitKeys: '1–9 direkt, 0 = 10', replayKey: 'Leertaste wiederholt',
     play: 'Modellton hören', reference: 'Gleichstufig hören', stop: 'Stopp',
-    diagram: 'Schematischer Schnitt · B-Trompete', mouth: 'Mundstück', bell: 'Schallbecher', sounding: 'Aktiver Luftweg', dormant: 'Nicht zugeschaltet',
-    instruction: 'Drücke die Ventile hier oder direkt im Schema. Wähle einen Teilton, ohne den Griff zu ändern.',
+    sounding: 'Aktiver Luftweg', dormant: 'Nicht zugeschaltet',
     routeOpen: 'Alle Ventile offen: Die Luft nimmt den direkten Weg.',
     routeOne: n => `Ventil ${n} gedrückt: Sein Zusatzrohr liegt im Luftweg.`,
     routeMore: ns => `Ventile ${ns} gedrückt: Ihre Zusatzrohre liegen nacheinander im Luftweg.`,
     length: 'Wirksame Rohrlänge', added: 'gegenüber offen', frequency: 'Modellton', valveError: 'Ventil-Abweichung', ideal: 'gegenüber idealer Ventillänge',
-    compares: (note, cents) => `${note} ${cents} Cent gegen gleichstufig`,
+    compares: (note, cents) => `Klingend: ${note} ${cents} Cent gegen gleichstufig`,
+    slideSteps: 'Absenkung durch Zug', semitones: 'Halbtöne',
     explore: 'Probiere 1 + 3. Warum addieren sich die Halbtonschritte nicht ganz?',
     open: 'Ohne Ventile hörst du den gewählten Teilton der offenen Naturtonreihe.',
     single: 'Dieses Ventil passt allein genau zu seinem Modellintervall.',
     combined: (actual, ideal) => `Die addierten Rohre ergeben ${actual} m. Für das Zielintervall wären ${ideal} m nötig. Der Luftweg ist zu kurz, der Modellton liegt höher.`,
-    note: 'Fest bemessene Zusatzrohre im Idealmodell. Ansatz, Schallbecher, Stimmung und Ausgleichszüge sind hier nicht nachgebildet. Du hörst synthetische Töne, keine Aufnahme.',
-    source: 'Unterrichtsmaterial zu Luftsäulen, Holz- und Blechbläsern',
+    note: 'Die Klänge sind synthetisch. Die Naturtonreihe im Modell zeigt keine praktischen Spielgrenzen.',
+    mechanismNotes: {
+      trumpet: 'Das Modell verwendet fest bemessene Zusatzrohre ohne Stimmkorrekturen.',
+      horn: 'Hier hörst du die F-Seite eines Horns. Die B-Seite eines Doppelhorns ist nicht dargestellt.',
+      trombone: 'Die sieben Positionen sind im Modell genau in Halbtonschritten gestimmt. Beim Spielen wird die Zugposition nach Gehör angepasst.',
+      tuba: 'Hier siehst du ein Modell mit vier Ventilen ohne Kompensation. Das vierte Ventil senkt um eine reine Quarte.',
+    },
+    source: 'Unterrichtsmaterial zu Luftsäulen, Holz- und Blechbläsern', instrumentGuide: 'Zum Instrument',
   },
   en: {
-    valve: 'Valve', valves: 'Press the valves', intervals: ['Whole tone', 'Semitone', 'Minor third'],
-    partial: 'Partial of the harmonic series', ordinal: n => `Partial ${n}`, reset: 'Release valves',
+    instrument: 'Instrument', names: { trumpet: 'B♭ trumpet', horn: 'F horn', trombone: 'Tenor trombone', tuba: 'F tuba' },
+    diagram: name => `Schematic cutaway · ${name}`, mouth: 'Mouthpiece', bell: 'Bell', slide: 'Slide', rotary: 'Rotary valve',
+    valve: 'Valve', valves: 'Press the valves', intervals: ['Whole tone', 'Semitone', 'Minor third', 'Perfect fourth'],
+    valveInstruction: 'Connect extra tubing with the buttons here or in the cutaway.', reset: 'Release valves',
+    slideTitle: 'Set the slide', slideInstruction: 'Each position lowers the same harmonic series by one more semitone.',
+    slideHelp: 'With the slider focused, arrow keys move the slide. Number keys still play partials.',
+    position: 'Slide position', slideRoute: n => `Position ${n} of 7`,
+    addedSlide: 'compared with first position',
+    partial: 'Partials', ordinal: n => `Partial ${n}`, pedal: 'Fundamental (partial 1)',
+    partialInstruction: 'Change the partial while keeping the fingering or slide position fixed.',
+    keys: 'Keyboard shortcuts', arrowKeys: '↑ ↓ ← → step and play', digitKeys: '1–9 direct, 0 = 10', replayKey: 'Space replays',
     play: 'Play model pitch', reference: 'Play equal-tempered pitch', stop: 'Stop',
-    diagram: 'Schematic cutaway · B♭ trumpet', mouth: 'Mouthpiece', bell: 'Bell', sounding: 'Connected air path', dormant: 'Inactive tubing',
-    instruction: 'Press the valves here or in the cutaway. Select a partial without changing the valves.',
+    sounding: 'Connected air path', dormant: 'Inactive tubing',
     routeOpen: 'All valves released: the air takes the direct path.',
     routeOne: n => `Valve ${n} pressed: its extra tube is in the air path.`,
     routeMore: ns => `Valves ${ns} pressed: their extra tubes are connected in sequence.`,
     length: 'Effective tube length', added: 'compared with open', frequency: 'Model pitch', valveError: 'Valve deviation', ideal: 'from the ideal valve length',
-    compares: (note, cents) => `${note} ${cents} cents relative to equal temperament`,
+    compares: (note, cents) => `Sounding: ${note} ${cents} cents relative to equal temperament`,
+    slideSteps: 'Pitch drop from slide', semitones: 'semitones',
     explore: 'Try 1 + 3. Why don’t the semitones add up exactly?',
     open: 'With the valves released, you hear the selected partial of the open harmonic series.',
     single: 'On its own, this valve exactly matches the target interval of the model.',
     combined: (actual, ideal) => `Adding the tubes gives ${actual} m. The target interval needs ${ideal} m. The path is too short, so the model pitch is higher.`,
-    note: 'An ideal model with fixed valve tubing. It omits embouchure, bell effects, tuning and compensation slides. The sound is synthesized, not a recording.',
-    source: 'Teaching material on air columns, woodwinds and brass',
+    note: 'The sounds are synthesized. The modelled harmonic series does not show practical playing limits.',
+    mechanismNotes: {
+      trumpet: 'The model uses fixed valve tubing without tuning adjustments.',
+      horn: 'You are hearing the F side of a horn. The B♭ side of a double horn is not shown.',
+      trombone: 'The model spaces the seven positions exactly one semitone apart. Players adjust the slide by ear.',
+      tuba: 'This model has four valves without compensation. The fourth valve lowers the pitch by a perfect fourth.',
+    },
+    source: 'Teaching material on air columns, woodwinds and brass', instrumentGuide: 'About the instrument',
   },
 };
 
-const STATIONS = [{ x: 180, depth: 229 }, { x: 309, depth: 204 }, { x: 438, depth: 263 }];
-const Y = 119;
-const W = 108;
-const lead = `M 54 ${Y} H ${STATIONS[0].x}`;
-const tail = `M ${STATIONS[2].x + W} ${Y} H 679`;
-const joints = STATIONS.slice(0, -1).map(({ x }, i) => `M ${x + W} ${Y} H ${STATIONS[i + 1].x}`).join(' ');
-const routeFor = ({ x, depth }) => {
-  const left = x + 17, right = x + W - 17, inner = 11;
-  return [
-    `M ${x} ${Y} H ${left - 7} Q ${left} ${Y} ${left} ${Y + 10}`,
-    `V ${depth - inner} Q ${left} ${depth} ${left + inner} ${depth}`,
-    `H ${right - inner} Q ${right} ${depth} ${right} ${depth - inner}`,
-    `V ${Y + 10} Q ${right} ${Y} ${right + 7} ${Y} H ${x + W}`,
-  ].join(' ');
+const GUIDES = {
+  trumpet: 'https://www.yamaha.com/en/musical_instrument_guide/trumpet/mechanism/mechanism003.html',
+  horn: 'https://www.yamaha.com/en/musical_instrument_guide/horn/play/',
+  trombone: 'https://www.yamaha.com/en/musical_instrument_guide/trombone/mechanism/mechanism004.html',
+  tuba: 'https://www.yamaha.com/en/musical_instrument_guide/tuba/mechanism/mechanism002.html',
 };
-const bypass = ({ x }) => `M ${x} ${Y} H ${x + W}`;
-
-function diagram(copy) {
-  const valves = STATIONS.map(({ x }, i) => `
-    <g class="wind-valve" data-valve-diagram="${i}">
-      <rect class="wind-valve-case" x="${x+4}" y="82" width="${W-8}" height="67" rx="8"/>
-      <path class="wind-valve-cutaway" d="M${x+13} 93h${W-26}v44h-${W-26}z"/>
-      <path class="wind-valve-guides" d="M${x+25} 88v50 m${W-50} -50v50"/>
-      <g class="wind-piston">
-        <path class="wind-piston-rod" d="M${x+W/2} 48v36"/>
-        <rect class="wind-piston-cap" x="${x+W/2-23}" y="32" width="46" height="22" rx="6"/>
-        <text class="wind-piston-number" x="${x+W/2}" y="48">${i+1}</text>
-      </g>
-    </g>`).join('');
-  const routes = STATIONS.map((station, i) => `
-    <g class="wind-valve-routes" data-valve-routes="${i}">
-      <path class="wind-branch wind-branch-loop" d="${routeFor(station)}"/>
-      <path class="wind-branch wind-branch-bypass" d="${bypass(station)}"/>
-    </g>`).join('');
-  const hitAreas = STATIONS.map(({ x }, i) => `<rect class="wind-valve-hit" data-valve-hit="${i}" x="${x}" y="25" width="${W}" height="126" rx="9" fill="transparent"/>`).join('');
-  return `<svg class="wind-cutaway" viewBox="0 0 760 285" role="img" aria-label="${copy.diagram}">
-    <defs>
-      <linearGradient id="wind-shell" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
-        <stop offset="0" stop-color="#f8efdd"/><stop offset="1" stop-color="#e4c898"/>
-      </linearGradient>
-      <marker id="wind-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
-        <path d="M0 0 10 5 0 10Z" fill="#08786a"/>
-      </marker>
-    </defs>
-    <path class="wind-mouth" d="M33 105h10l10 9h15v10H53l-10 9H33z"/>
-    <path class="wind-bell" d="M619 110q55 0 99-26v70q-44-26-99-26z"/>
-    <path class="wind-bell-rim" d="M718 84v70"/>
-    <path class="wind-bore-shadow" d="${lead} ${joints} ${tail}"/>
-    ${valves}
-    ${routes}
-    <path class="wind-bore-active" d="${lead} ${joints} ${tail}"/>
-    <path class="wind-flow-route" d=""/>
-    <path class="wind-direction" d="M110 ${Y} h23 M578 ${Y} h26" marker-end="url(#wind-arrow)"/>
-    ${hitAreas}
-    <g class="wind-ends">
-      <text x="34" y="168">${copy.mouth}</text>
-      <text x="724" y="179" text-anchor="end">${copy.bell}</text>
-    </g>
-  </svg>`;
-}
-
 const previous = new WeakMap();
 
-export function mountWindsLab(container, { language, play, stop }) {
+export function mountWindsLab(container, { language, play, stop, instrument, onInstrumentChange }) {
   const copy = COPY[language] ?? COPY.de;
-  const state = previous.get(container) ?? { pressed: [false, false, false], partial: 3 };
+  const state = previous.get(container) ?? { instrument: 'trumpet', partial: 3, shortcuts: true, settings: {} };
+  if (Object.hasOwn(BRASS_INSTRUMENTS, instrument)) state.instrument = instrument;
   previous.set(container, state);
   const get = selector => container.querySelector(selector);
+  const doc = container.ownerDocument;
   const number = (value, digits = 1) => value.toLocaleString(language === 'en' ? 'en-GB' : 'de-AT', {
     minimumFractionDigits: digits, maximumFractionDigits: digits,
   });
   const sign = value => Math.abs(value) < .05 ? number(0) : `${value > 0 ? '+' : '−'}${number(Math.abs(value))}`;
-  container.innerHTML = `<div class="lab-layout winds-lab">
-    <section class="lab-controls" aria-labelledby="wind-valves-title">
-      <h2 id="wind-valves-title">${copy.valves}</h2>
-      <p class="lab-note">${copy.instruction}</p>
-      <div class="lab-field wind-valve-buttons">
-        ${VALVE_STEPS.map((n, i) => `<button type="button" class="secondary-button" data-wind-valve="${i}" aria-pressed="false" aria-label="${copy.valve} ${i+1} · ${copy.intervals[i]}"><b>${i+1}</b><span>${copy.intervals[i]} <small>(−${n})</small></span></button>`).join('')}
-      </div>
-      <div class="lab-field">
-        <label for="wind-partial">${copy.partial}</label>
-        <select id="wind-partial">
-          ${Array.from({ length: 7 }, (_, i) => `<option value="${i+2}">${copy.ordinal(i+2)}</option>`).join('')}
-        </select>
-      </div>
-      <button class="secondary-button" type="button" id="wind-release">${copy.reset}</button>
-    </section>
-    <section class="lab-stage wind-stage" aria-labelledby="wind-diagram-title">
-      <h2 id="wind-diagram-title">${copy.diagram}</h2>
-      <figure class="wind-figure">
-        ${diagram(copy)}
-        <figcaption class="wind-legend"><span><i></i>${copy.sounding}</span><span><i></i>${copy.dormant}</span></figcaption>
-      </figure>
-      <p id="wind-route-status" class="wind-route-status" role="status"></p>
-      <dl class="lab-metrics wind-metrics">
-        <div><dt>${copy.length}</dt><dd id="wind-length"></dd><dd id="wind-added" class="wind-meta"></dd></div>
-        <div><dt>${copy.frequency}</dt><dd id="wind-frequency"></dd><dd id="wind-pitch" class="wind-meta"></dd></div>
-        <div><dt>${copy.valveError}</dt><dd id="wind-error"></dd><dd class="wind-meta">${copy.ideal}</dd></div>
-      </dl>
-      <div class="lab-actions">
-        <button class="primary-button" type="button" id="wind-play">${copy.play}</button>
-        <button class="secondary-button" type="button" id="wind-reference">${copy.reference}</button>
-        <button class="secondary-button" type="button" id="wind-stop">${copy.stop}</button>
-      </div>
-      <p id="wind-explain" class="lab-note wind-explanation"></p>
-      <p class="lab-note wind-source">${copy.note} <a href="https://github.com/AdrianArtacho/a09/tree/main/sandbox/blasinstrumente-mikrotoene">${copy.source}</a>.</p>
-    </section>
+  container.innerHTML = `<div class="winds-lab">
+    <div class="wind-instruments" role="group" aria-label="${copy.instrument}">
+      ${Object.keys(BRASS_INSTRUMENTS).map(id => `<button type="button" class="secondary-button" data-wind-instrument="${id}" aria-pressed="false">${copy.names[id]}</button>`).join('')}
+    </div>
+    <div class="lab-layout">
+      <section class="lab-controls" aria-labelledby="wind-partials-title">
+        <h2 id="wind-partials-title">${copy.partial}</h2>
+        <p class="lab-note" id="wind-partial-help">${copy.partialInstruction}</p>
+        <div class="wind-partials" role="group" aria-labelledby="wind-partials-title" aria-describedby="wind-partial-help">
+          ${Array.from({ length: PARTIAL_COUNT }, (_, i) => `<button type="button" class="secondary-button" data-wind-partial="${i+1}" aria-label="${i ? copy.ordinal(i+1) : copy.pedal}" aria-pressed="false">${i+1}</button>`).join('')}
+        </div>
+        <div class="wind-keyboard">
+          <label><input id="wind-shortcuts" type="checkbox" aria-describedby="wind-key-hint"${state.shortcuts ? ' checked' : ''}> ${copy.keys}</label>
+          <p class="lab-note" id="wind-key-hint">${copy.arrowKeys} · ${copy.digitKeys} · ${copy.replayKey}</p>
+        </div>
+        <div id="wind-mechanism"></div>
+      </section>
+      <section class="lab-stage wind-stage" aria-labelledby="wind-diagram-title">
+        <h2 id="wind-diagram-title"></h2>
+        <figure class="wind-figure">
+          <div class="wind-picture"></div>
+          <figcaption class="wind-legend"><span><i></i>${copy.sounding}</span><span id="wind-inactive"><i></i>${copy.dormant}</span></figcaption>
+        </figure>
+        <p id="wind-route-status" class="wind-route-status" role="status"></p>
+        <dl class="lab-metrics wind-metrics">
+          <div><dt>${copy.length}</dt><dd id="wind-length"></dd><dd id="wind-added" class="wind-meta"></dd></div>
+          <div><dt id="wind-selection" aria-live="polite"></dt><dd id="wind-frequency"></dd><dd id="wind-pitch" class="wind-meta"></dd></div>
+          <div><dt id="wind-error-label"></dt><dd id="wind-error"></dd><dd id="wind-error-note" class="wind-meta"></dd></div>
+        </dl>
+        <div class="lab-actions">
+          <button class="primary-button" type="button" id="wind-play">${copy.play}</button>
+          <button class="secondary-button" type="button" id="wind-reference">${copy.reference}</button>
+          <button class="secondary-button" type="button" id="wind-stop">${copy.stop}</button>
+        </div>
+        <p id="wind-explain" class="lab-note wind-explanation"></p>
+        <p class="lab-note wind-source">${copy.note} <a id="wind-guide">${copy.instrumentGuide}</a> · <a href="https://github.com/AdrianArtacho/a09/tree/main/sandbox/blasinstrumente-mikrotoene">${copy.source}</a></p>
+      </section>
+    </div>
   </div>`;
   const panel = get('.winds-lab');
-  const select = get('#wind-partial');
   const figure = get('.wind-figure');
+  const mechanism = get('#wind-mechanism');
+  const partialButtons = Array.from(container.querySelectorAll('[data-wind-partial]'));
+  const instrumentButtons = Array.from(container.querySelectorAll('[data-wind-instrument]'));
   let animationTimer;
   let audioRun = 0;
   let data;
-  select.value = String(state.partial);
+  let settings;
+  let hasSlide;
+  let title;
+
+  function setText(selector, text) {
+    const node = get(selector);
+    if (node.textContent !== text) node.textContent = text;
+  }
+
+  function renderInstrument() {
+    const id = state.instrument;
+    const { valveSteps } = BRASS_INSTRUMENTS[id];
+    settings = state.settings[id] ??= { pressed: valveSteps.map(() => false), position: 1 };
+    hasSlide = valveSteps.length === 0;
+    title = copy.diagram(copy.names[id]);
+    for (const button of instrumentButtons) button.setAttribute('aria-pressed', String(button.dataset.windInstrument === id));
+    setText('#wind-diagram-title', title);
+    get('.wind-picture').innerHTML = renderBrassDiagram(id, { ...copy, diagram: title });
+    get('#wind-inactive').hidden = hasSlide;
+    get('#wind-guide').href = GUIDES[id];
+    mechanism.innerHTML = hasSlide
+      ? `<h3>${copy.slideTitle}</h3>
+         <p class="lab-note" id="wind-slide-help">${copy.slideInstruction}</p>
+         <div class="lab-field wind-slide-control">
+           <label for="wind-slide">${copy.position} <output for="wind-slide" id="wind-position"></output></label>
+           <input id="wind-slide" type="range" min="1" max="7" step="1" value="${settings.position}" aria-describedby="wind-slide-help wind-slide-keys">
+         </div>
+         <p class="lab-note" id="wind-slide-keys">${copy.slideHelp}</p>`
+      : `<h3>${copy.valves}</h3>
+         <p class="lab-note">${copy.valveInstruction}</p>
+         <div class="lab-field wind-valve-buttons" data-count="${valveSteps.length}">
+           ${valveSteps.map((n, i) => `<button type="button" class="secondary-button" data-wind-valve="${i}" aria-pressed="false" aria-label="${copy.valve} ${i+1} · ${copy.intervals[i]}"><b>${i+1}</b><span>${copy.intervals[i]} <small>(−${n})</small></span></button>`).join('')}
+         </div>
+         <button class="secondary-button" type="button" id="wind-release">${copy.reset}</button>`;
+    render();
+  }
 
   function render() {
-    data = brassValveModel(state.pressed, state.partial);
-    const pressed = state.pressed.flatMap((down, i) => down ? [i + 1] : []);
-    const route = pressed.length === 0 ? copy.routeOpen
+    data = brassResonance(state.instrument, { ...settings, partial: state.partial });
+    const pressed = settings.pressed.flatMap((down, i) => down ? [i + 1] : []);
+    const route = hasSlide ? copy.slideRoute(settings.position)
+      : pressed.length === 0 ? copy.routeOpen
       : pressed.length === 1 ? copy.routeOne(pressed[0]) : copy.routeMore(pressed.join(' + '));
-    state.pressed.forEach((down, i) => {
-      get(`[data-wind-valve="${i}"]`).setAttribute('aria-pressed', String(down));
-      get(`[data-valve-diagram="${i}"]`).classList.toggle('wind-pressed', down);
-      get(`[data-valve-routes="${i}"]`).classList.toggle('wind-pressed', down);
-    });
-    get('.wind-flow-route').setAttribute('d', [
-      lead, ...STATIONS.flatMap((station, i) => [
-        (state.pressed[i] ? routeFor : bypass)(station),
-        ...(i < STATIONS.length - 1 ? [`M ${station.x + W} ${Y} H ${STATIONS[i+1].x}`] : []),
-      ]), tail,
-    ].join(' '));
-    get('.wind-cutaway').setAttribute('aria-label', `${copy.diagram}. ${route}`);
-    get('#wind-route-status').textContent = route;
-    get('#wind-length').textContent = `${number(data.length, 3)} m`;
-    get('#wind-added').textContent = `+${number(data.addedLength * 100)} cm ${copy.added}`;
-    get('#wind-frequency').textContent = `${number(data.frequency)} Hz`;
-    get('#wind-pitch').textContent = copy.compares(noteName(data.targetMidi, language), sign(data.pitchCents));
-    get('#wind-error').textContent = `${sign(data.valveCents)} Cent`;
-    get('#wind-explain').textContent = pressed.length > 1
-      ? copy.combined(number(data.length, 3), number((data.length / data.lengthRatio) * data.idealRatio, 3))
-      : `${pressed.length ? copy.single : copy.open} ${copy.explore}`;
-    get('#wind-release').disabled = pressed.length === 0;
+    if (hasSlide) {
+      get('#wind-slide').setAttribute('aria-valuetext', route);
+      setText('#wind-position', `${settings.position} / 7`);
+    } else {
+      settings.pressed.forEach((down, i) => get(`[data-wind-valve="${i}"]`).setAttribute('aria-pressed', String(down)));
+      get('#wind-release').disabled = pressed.length === 0;
+    }
+    for (const button of partialButtons) {
+      const current = +button.dataset.windPartial === state.partial;
+      button.setAttribute('aria-pressed', String(current));
+      button.tabIndex = current || !state.shortcuts ? 0 : -1;
+    }
+    updateBrassDiagram(figure, state.instrument, settings, `${title}. ${route}`);
+    setText('#wind-route-status', route);
+    setText('#wind-selection', `${copy.frequency} · ${copy.ordinal(state.partial)}`);
+    setText('#wind-length', `${number(data.length, 3)} m`);
+    setText('#wind-added', `+${number(data.addedLength * 100)} cm ${hasSlide ? copy.addedSlide : copy.added}`);
+    setText('#wind-frequency', `${number(data.frequency)} Hz`);
+    setText('#wind-pitch', copy.compares(noteName(data.targetMidi, language), sign(data.pitchCents)));
+    setText('#wind-error-label', hasSlide ? copy.slideSteps : copy.valveError);
+    setText('#wind-error', hasSlide ? (data.semitones ? `−${data.semitones}` : '0') : sign(data.valveCents));
+    setText('#wind-error-note', hasSlide ? copy.semitones : `¢ · ${copy.ideal}`);
+    const finding = hasSlide ? '' : pressed.length > 1
+      ? copy.combined(number(data.length, 3), number((data.length / data.lengthRatio) * data.idealRatio, 3)) + ' '
+      : `${pressed.length ? copy.single : copy.open} ${copy.explore} `;
+    setText('#wind-explain', finding + copy.mechanismNotes[state.instrument]);
   }
 
   function cancelAudio() {
@@ -229,18 +234,67 @@ export function mountWindsLab(container, { language, play, stop }) {
     animationTimer = setTimeout(() => figure.classList.remove('wind-sounding'), 1550);
   }
 
-  const toggle = i => {
-    state.pressed[i] = !state.pressed[i];
+  function selectPartial(partial, focus) {
+    state.partial = partial;
+    render();
+    if (focus) partialButtons[partial - 1].focus({ preventScroll: true });
+    listen(data.frequency);
+  }
+
+  panel.addEventListener('click', event => {
+    const choice = event.target.closest('[data-wind-instrument]');
+    if (choice && choice.dataset.windInstrument !== state.instrument) {
+      cancelAudio();
+      state.instrument = choice.dataset.windInstrument;
+      renderInstrument();
+      onInstrumentChange?.(state.instrument);
+      return;
+    }
+    const partial = event.target.closest('[data-wind-partial]');
+    if (partial) {
+      selectPartial(+partial.dataset.windPartial, doc.activeElement === partial);
+      return;
+    }
+    const slideMarker = event.target.closest('[data-slide-position]');
+    if (slideMarker) {
+      settings.position = +slideMarker.dataset.slidePosition;
+      get('#wind-slide').value = String(settings.position);
+    }
+    const valve = event.target.closest('[data-wind-valve], [data-valve-hit]');
+    if (valve) {
+      const index = +(valve.dataset.windValve ?? valve.dataset.valveHit);
+      settings.pressed[index] = !settings.pressed[index];
+    } else if (event.target.closest('#wind-release')) {
+      // The reset becomes disabled; return focus to a valve so shortcuts still work.
+      if (doc.activeElement === get('#wind-release')) get('[data-wind-valve="0"]').focus({ preventScroll: true });
+      settings.pressed.fill(false);
+    } else if (!slideMarker) return;
     cancelAudio();
     render();
-  };
-  for (const button of container.querySelectorAll('[data-wind-valve]')) button.addEventListener('click', () => toggle(+button.dataset.windValve));
-  for (const hit of container.querySelectorAll('[data-valve-hit]')) hit.addEventListener('click', () => toggle(+hit.dataset.valveHit));
-  select.addEventListener('change', () => { state.partial = +select.value; cancelAudio(); render(); });
-  get('#wind-release').addEventListener('click', () => { state.pressed.fill(false); cancelAudio(); render(); });
+  });
+  panel.addEventListener('input', event => {
+    if (event.target.id !== 'wind-slide') return;
+    settings.position = +event.target.value;
+    cancelAudio();
+    render();
+  });
+  get('#wind-shortcuts').addEventListener('change', event => {
+    state.shortcuts = event.target.checked;
+    render();
+  });
   get('#wind-play').addEventListener('click', () => listen(data.frequency));
   get('#wind-reference').addEventListener('click', () => listen(data.targetFrequency));
   get('#wind-stop').addEventListener('click', cancelAudio);
-  render();
-  return { destroy: cancelAudio };
+
+  function handleKey(event) {
+    if (!state.shortcuts || doc.querySelector('dialog[open]')) return;
+    if (event.target !== doc && event.target !== doc.body && event.target !== doc.documentElement && !panel.contains(event.target)) return;
+    const action = brassKeyAction(event, state.partial, { max: PARTIAL_COUNT });
+    if (!action) return;
+    event.preventDefault();
+    selectPartial(action.partial, partialButtons.includes(doc.activeElement));
+  }
+  doc.addEventListener('keydown', handleKey);
+  renderInstrument();
+  return { destroy() { doc.removeEventListener('keydown', handleKey); cancelAudio(); } };
 }
