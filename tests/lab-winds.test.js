@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { brassValveModel, brassSoundModes } from '../src/lab-winds.js';
+import { brassValveModel, brassSoundModes, brassSpectrumUrl } from '../src/lab-winds.js';
 
 const approx = (actual, expected, tolerance = 1e-8) =>
   assert.ok(Math.abs(actual - expected) < tolerance, `${actual} ≉ ${expected}`);
@@ -39,4 +39,22 @@ test('changing partial scales frequency without altering the air path or valve e
   const modes = brassSoundModes(seventh.frequency);
   assert.equal(modes[0].frequency, seventh.frequency);
   assert.ok(modes.every((mode, i) => mode.frequency === seventh.frequency * (i + 1) && mode.amplitude > 0 && mode.decay > 0));
+});
+
+test('PolySpectra receives the resonating brass series and highlights the selected partial', () => {
+  const settings = { pressed: [true, false, true] };
+  const third = new URL(brassSpectrumUrl('trumpet', { ...settings, partial: 3 }, 'en'));
+  const seventh = new URL(brassSpectrumUrl('trumpet', { ...settings, partial: 7 }, 'en'));
+  assert.equal(third.searchParams.get('partials'), '16');
+  assert.equal(third.searchParams.get('selected'), '1.3');
+  assert.equal(seventh.searchParams.get('selected'), '1.7');
+  assert.deepEqual(third.searchParams.getAll('src'), seventh.searchParams.getAll('src'));
+  const [name, fundamental, , , kind] = JSON.parse(third.searchParams.get('src'));
+  assert.match(name, /B♭ trumpet.*1\+3/);
+  assert.equal(kind, 'brass');
+  approx(fundamental * 7, brassValveModel(settings.pressed, 7).frequency);
+
+  const slide = new URL(brassSpectrumUrl('trombone', { position: 7 }, 'en'));
+  const [, loweredBb] = JSON.parse(slide.searchParams.get('src'));
+  approx(loweredBb, 440 * 2 ** ((34 - 6 - 69) / 12));
 });

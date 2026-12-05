@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stringLabModes, stringLabState } from '../src/lab-strings.js';
+import { stringLabModes, stringLabState, stringSpectrumSources } from '../src/lab-strings.js';
 
 test('a stopped octave halves the active length, and the touch is measured from the new endpoint', () => {
   const open = stringLabState(69, 0, 1, 4);
@@ -30,4 +30,22 @@ test('a pluck at a node suppresses the matching mode instead of sounding a false
   const offCenter = stringLabModes(220, 4, .2);
   assert.equal(offCenter[0].frequency, 880);
   assert.ok(offCenter.every(mode => mode.frequency % 880 === 0 && mode.frequency <= 18000));
+});
+
+test('PolySpectra gets one source per sounding open string, in tuning order', () => {
+  const violin = stringSpectrumSources('violin', 'en');
+  assert.deepEqual(violin.map(source => source.name), [
+    'Violin · G3', 'Violin · D4', 'Violin · A4', 'Violin · E5',
+  ]);
+  assert.equal(violin[2].hz, 440);
+  assert.ok(violin.every(source => source.kind === 'strings' && source.group === 'Violin'));
+  const bass = stringSpectrumSources('bass', 'de');
+  assert.deepEqual(bass.map(source => source.name), [
+    'Kontrabass · E1', 'Kontrabass · A1', 'Kontrabass · D2', 'Kontrabass · G2',
+  ]);
+  assert.equal(bass[1].hz, 55);
+  const guitar = stringSpectrumSources('guitar', 'de');
+  assert.deepEqual(guitar.map(source => source.name), [
+    'Gitarre · E2', 'Gitarre · A2', 'Gitarre · D3', 'Gitarre · G3', 'Gitarre · H3', 'Gitarre · E4',
+  ]);
 });

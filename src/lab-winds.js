@@ -2,6 +2,7 @@ import { noteName } from './instruments.js';
 import { BRASS_INSTRUMENTS, brassResonance } from './lab-brass-model.js?v=1.12.0';
 import { renderBrassDiagram, updateBrassDiagram } from './lab-brass-diagram.js?v=1.12.0';
 import { brassKeyAction } from './lab-brass-keys.js?v=1.12.0';
+import { polySpectraUrl } from './lab-spectra.js?v=1.13.0';
 
 const PARTIAL_COUNT = 16;
 
@@ -15,6 +16,7 @@ export function brassSoundModes(frequency) {
 const COPY = {
   de: {
     instrument: 'Instrument', names: { trumpet: 'B-Trompete', horn: 'F-Horn', trombone: 'Tenorposaune', tuba: 'F-Tuba' },
+    brass: 'Blechbläser', spectrum: 'Aktuelle Naturtonreihe in PolySpectra öffnen',
     diagram: name => `Schematischer Schnitt · ${name}`, mouth: 'Mundstück', bell: 'Schallbecher', slide: 'Zug', rotary: 'Drehventil',
     valve: 'Ventil', valves: 'Ventile drücken', intervals: ['Ganzton', 'Halbton', 'kleine Terz', 'Quarte'],
     valveInstruction: 'Schalte Zusatzrohre mit den Tasten hier oder direkt im Schema zu.', reset: 'Ventile lösen',
@@ -48,6 +50,7 @@ const COPY = {
   },
   en: {
     instrument: 'Instrument', names: { trumpet: 'B♭ trumpet', horn: 'F horn', trombone: 'Tenor trombone', tuba: 'F tuba' },
+    brass: 'Brass', spectrum: 'Open current harmonic series in PolySpectra',
     diagram: name => `Schematic cutaway · ${name}`, mouth: 'Mouthpiece', bell: 'Bell', slide: 'Slide', rotary: 'Rotary valve',
     valve: 'Valve', valves: 'Press the valves', intervals: ['Whole tone', 'Semitone', 'Minor third', 'Perfect fourth'],
     valveInstruction: 'Connect extra tubing with the buttons here or in the cutaway.', reset: 'Release valves',
@@ -80,6 +83,18 @@ const COPY = {
     source: 'Teaching material on air columns, woodwinds and brass', instrumentGuide: 'About the instrument',
   },
 };
+
+export function brassSpectrumUrl(id, { pressed = [], position = 1, partial = 3 } = {}, language = 'de') {
+  const copy = COPY[language] ?? COPY.de;
+  const valves = pressed.flatMap((down, index) => down ? [index + 1] : []);
+  const setting = id === 'trombone' ? ` · Pos. ${position}` : valves.length ? ` · V${valves.join('+')}` : '';
+  return polySpectraUrl([{
+    name: copy.names[id] + setting,
+    hz: brassResonance(id, { pressed, position, partial: 1 }).frequency,
+    group: copy.brass,
+    kind: 'brass',
+  }], { partials: PARTIAL_COUNT, selected: { source: 1, partial } });
+}
 
 const GUIDES = {
   trumpet: 'https://www.yamaha.com/en/musical_instrument_guide/trumpet/mechanism/mechanism003.html',
@@ -134,6 +149,7 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
           <button class="secondary-button" type="button" id="wind-reference">${copy.reference}</button>
           <button class="secondary-button" type="button" id="wind-stop">${copy.stop}</button>
         </div>
+        <p class="lab-note"><a id="wind-spectrum" class="lab-spectrum-link" target="_blank" rel="noopener noreferrer">${copy.spectrum}</a></p>
         <p id="wind-explain" class="lab-note wind-explanation"></p>
         <p class="lab-note wind-source">${copy.note} <a id="wind-guide">${copy.instrumentGuide}</a> · <a href="https://github.com/AdrianArtacho/a09/tree/main/sandbox/blasinstrumente-mikrotoene">${copy.source}</a></p>
       </section>
@@ -209,6 +225,7 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
     setText('#wind-added', `+${number(data.addedLength * 100)} cm ${hasSlide ? copy.addedSlide : copy.added}`);
     setText('#wind-frequency', `${number(data.frequency)} Hz`);
     setText('#wind-pitch', copy.compares(noteName(data.targetMidi, language), sign(data.pitchCents)));
+    get('#wind-spectrum').href = brassSpectrumUrl(state.instrument, { ...settings, partial: state.partial }, language);
     setText('#wind-error-label', hasSlide ? copy.slideSteps : copy.valveError);
     setText('#wind-error', hasSlide ? (data.semitones ? `−${data.semitones}` : '0') : sign(data.valveCents));
     setText('#wind-error-note', hasSlide ? copy.semitones : `¢ · ${copy.ideal}`);

@@ -41,12 +41,12 @@ const COPY = {
 };
 const LABS = {
   strings: {
-    load: async () => (await import('./lab-strings.js?v=1.11.0')).mountStringsLab,
+    load: async () => (await import('./lab-strings.js?v=1.13.0')).mountStringsLab,
     source: ['Flageoletts auf Saiten', 'https://github.com/AdrianArtacho/a09/tree/main/sandbox/flageoletts-saiten'],
     graphic: '<path d="M22 65H262" stroke="#90a497" stroke-dasharray="3 5"/><path d="M22 65Q61 12 102 65T182 65T262 65" stroke="#286857" stroke-width="2.5"/><path d="M22 46v38m240-38v38" stroke="#294940" stroke-width="3"/><g fill="#a45831" stroke="#eaf1e9" stroke-width="2"><circle cx="102" cy="65" r="5"/><circle cx="182" cy="65" r="5"/></g>',
   },
   winds: {
-    load: async () => (await import('./lab-winds.js?v=1.12.0')).mountWindsLab,
+    load: async () => (await import('./lab-winds.js?v=1.13.0')).mountWindsLab,
     source: ['Blasinstrumente und Mikrotöne', 'https://github.com/AdrianArtacho/a09/tree/main/sandbox/blasinstrumente-mikrotoene'],
     graphic: '<path d="M16 43H253m-190 0v48q0 12 12 12h13q12 0 12-12V43m29 0v48q0 12 12 12h13q12 0 12-12V43m27 0v48q0 12 12 12h13q12 0 12-12V43" stroke="#98a799" stroke-width="5"/><path d="M16 43H129v48q0 12 12 12h13q12 0 12-12V43h87" stroke="#286857" stroke-width="5"/><path d="M252 43q12-4 18-14v28q-6-10-18-14Z" fill="#286857"/><path d="M62 24h39m28 0h38m27 0h38" stroke="#a45831" stroke-width="3"/>',
   },

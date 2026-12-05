@@ -1,3 +1,5 @@
+import { polySpectraUrl } from './lab-spectra.js?v=1.13.0';
+
 // From the Knotenlabor teaching model: nodes on the active length select
 // modes whose number is a multiple of the fraction's reduced denominator.
 const TUNINGS = {
@@ -18,6 +20,7 @@ const COPY = {
     stage: 'Wo schwingt die Saite?', nut: 'Sattel', bridge: 'Steg', finger: 'Greiffinger',
     active: 'aktive Länge', contact: 'Berührung', excited: 'Zupfpunkt',
     base: 'Grundton', partial: 'Tiefster passender Teilton', sound: 'Flageolett',
+    spectrum: 'Leersaiten in PolySpectra öffnen',
     playBase: 'Grundton zupfen', playHarmonic: 'Flageolett zupfen', stop: 'Stopp',
     audioOff: 'Die Audiowiedergabe ist gerade nicht verfügbar.',
     inaudible: 'Dieser Teilton liegt oberhalb des Hörbereichs dieser Wiedergabe. Probiere eine tiefere Saite oder einen kleineren Nenner.',
@@ -34,6 +37,7 @@ const COPY = {
     stage: 'Where does the string vibrate?', nut: 'Nut', bridge: 'Bridge', finger: 'Stopping finger',
     active: 'active length', contact: 'Touch point', excited: 'Pluck position',
     base: 'Fundamental', partial: 'Lowest matching partial', sound: 'Harmonic',
+    spectrum: 'Open string spectra in PolySpectra',
     playBase: 'Pluck normally', playHarmonic: 'Pluck harmonic', stop: 'Stop',
     audioOff: 'Audio playback is currently unavailable.',
     inaudible: 'This partial is above the playback range. Try a lower string or a smaller divisor.',
@@ -81,6 +85,15 @@ export function stringLabModes(fundamental, lowestMode, pluckPosition) {
 function pitchName(midi, de) {
   const names = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', de ? 'H' : 'B'];
   return names[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+}
+
+export function stringSpectrumSources(instrument, language = 'de') {
+  const { name, strings } = TUNINGS[instrument];
+  const de = language !== 'en';
+  const group = name[de ? 'de' : 'en'];
+  return strings.map(midi => ({
+    name: `${group} · ${pitchName(midi, de)}`, hz: midiHz(midi), group, kind: 'strings',
+  }));
 }
 
 const START = 28, END = 612, Y = 102, LENGTH = END - START;
@@ -153,6 +166,7 @@ export function mountStringsLab(container, { language, play, stop }) {
           <button type="button" class="secondary-button" id="strings-stop-audio">${t.stop}</button>
         </div>
         <p class="strings-status" id="strings-status" role="status"></p>
+        <a id="strings-spectrum" class="lab-spectrum-link" target="_blank" rel="noopener">${t.spectrum}</a>
         <p class="lab-note">${t.model}</p>
       </section>
     </div>`;
@@ -196,8 +210,15 @@ export function mountStringsLab(container, { language, play, stop }) {
     return parts.join('');
   }
 
+  function refreshSpectrum() {
+    const source = TUNINGS[instruments.value].strings.indexOf(Number(tuning.value)) + 1;
+    $('spectrum').href = polySpectraUrl(stringSpectrumSources(instruments.value, language), {
+      selected: { source, partial: 1 },
+    });
+  }
   function refreshTunings() {
     tuning.replaceChildren(...TUNINGS[instruments.value].strings.map(midi => option(midi, pitchName(midi, de))));
+    refreshSpectrum();
   }
   function refreshFractions() {
     const old = Number(numerator.value) || 1;
@@ -288,7 +309,7 @@ export function mountStringsLab(container, { language, play, stop }) {
     update();
   }
   on(instruments, 'change', () => { refreshTunings(); change(); });
-  on(tuning, 'change', change);
+  on(tuning, 'change', () => { refreshSpectrum(); change(); });
   on(stopSlider, 'input', change);
   on(denominator, 'change', () => { refreshFractions(); change(); });
   on(numerator, 'change', change);

@@ -52,6 +52,8 @@ Open **Übungen → Klanglabore** from a drill, or share a link to a specific ex
 - [Schlaglabor: Membrane](https://adrianartacho.github.io/InstrumentError/sound-labs.html?lab=percussion): change tension, diameter and mass per area, or choose a microtonal tension preset. Move the strike and change damping to compare modes and decay.
 - [Schlaglabor: Bar](https://adrianartacho.github.io/InstrumentError/sound-labs.html?lab=percussion&experiment=bar) and [Beats](https://adrianartacho.github.io/InstrumentError/sound-labs.html?lab=percussion&experiment=beats): listen to bending modes as bar geometry changes, or hear two frequencies together and compare their interval in cents with the beat rate in hertz. All three percussion experiments are adapted from the [Schlaginstrumente teaching unit](https://github.com/AdrianArtacho/a09/tree/main/sandbox/schlaginstrumente-mikrotoene).
 
+The string and brass labs link to [PolySpectra](https://muk-labs.github.io/PolySpectra/) beside the pitch readout. The string link opens one harmonic series per open string at concert A = 440 Hz, with the current string selected. The brass link opens the series for the current valve or slide setting, with the current partial selected.
+
 The diagrams and sounds illustrate simplified models. The audio is synthesized locally, starts on a click or other explicit play action, and stops when you leave the lab.
 
 ## Enter the transposed note
