@@ -75,7 +75,7 @@ export async function mountRangeStaff(container, options) {
   const background = svgElement('g', { 'pointer-events': 'none' });
   const annotation = svgElement('g', { 'pointer-events': 'none' });
   const hit = svgElement('rect', {
-    x: BAND_LEFT, y: 0, width: BAND_RIGHT - BAND_LEFT + 11, height, fill: 'transparent',
+    x: BAND_LEFT, y: 0, width: BAND_RIGHT - BAND_LEFT + 11, height, fill: 'transparent', stroke: 'none',
   });
   hit.style.touchAction = 'none';
   svg.prepend(background);

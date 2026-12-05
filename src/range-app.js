@@ -1,7 +1,7 @@
 import { INSTRUMENTS, getInstrument } from './instruments.js';
 import { entryPitch, entryStaffBounds } from './engine.js?v=1.5.0';
 import { generateRangeQuestion, gradeRangeBounds, rangePitchLabel, rangePracticeView } from './range-practice.js?v=1.7.0';
-import { mountRangeStaff } from './range-staff.js?v=1.7.0';
+import { mountRangeStaff } from './range-staff.js?v=1.7.1';
 import { loadState } from './session.js?v=1.3.0';
 
 const COPY = {
