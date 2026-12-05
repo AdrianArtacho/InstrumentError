@@ -37,7 +37,7 @@
   .range-workspace { grid-template-columns: minmax(0, 1fr); gap: 7px; }
   .range-score { min-height: clamp(240px, 37dvh, 360px); }
   .range-control-card { gap: 7px; }
-  .range-control-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #range-judge-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .range-control strong { display: block; padding: 0; }
   .range-accidentals { justify-content: flex-start; }
   .range-accidentals button { width: min(17%, 48px); }
