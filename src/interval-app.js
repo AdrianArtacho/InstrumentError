@@ -1,5 +1,6 @@
 import { FAMILIES, INSTRUMENTS, getInstrument } from './instruments.js';
-import { generateIntervalQuestion } from './interval-practice.js?v=1.6.0';
+import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
+import { intervalCards } from './mastery-cards.js?v=1.8.0';
 import { loadState } from './session.js?v=1.3.0';
 
 const COPY = {
@@ -13,7 +14,8 @@ const COPY = {
     choose: 'Wähle das Intervall von notiert zu klingend.',
     check: 'Prüfen', next: 'Weiter', correct: 'Richtig.', incorrect: 'Nicht ganz.',
     correctOption: 'Richtig', pickedOption: 'Deine Wahl',
-    progress: (correct, total) => `${correct} / ${total} richtig`,
+    progress: ({ mastered, total, round }) => `Runde ${round} · ${mastered} / ${total} geschafft`,
+    complete: 'Runde geschafft! Du hast alle Aufgaben richtig gelöst.', newRound: 'Neue Runde', retry: 'Diese Aufgabe kommt später noch einmal.',
     invalid: 'Keine passenden Instrumente im Link. Es werden alle Instrumente verwendet.',
   },
   en: {
@@ -26,7 +28,8 @@ const COPY = {
     choose: 'Choose the interval from written to sounding.',
     check: 'Check', next: 'Next', correct: 'Correct.', incorrect: 'Not quite.',
     correctOption: 'Correct', pickedOption: 'Your choice',
-    progress: (correct, total) => `${correct} / ${total} correct`,
+    progress: ({ mastered, total, round }) => `Round ${round} · ${mastered} / ${total} mastered`,
+    complete: 'Round complete! You answered every question correctly.', newRound: 'New round', retry: 'This question will come back later.',
     invalid: 'No matching instruments in this link. All instruments will be used.',
   },
 };
@@ -37,14 +40,17 @@ const params = new URLSearchParams(location.search);
 const tokens = params.getAll('instruments').flatMap(value => value.split(',')).map(value => value.trim()).filter(Boolean);
 const selection = INSTRUMENTS.filter(item => tokens.includes(item.id) || tokens.includes(item.family)).map(item => item.id);
 const invalidSelection = params.has('instruments') && !selection.length;
+const instrumentIds = selection.length ? selection : INSTRUMENTS.map(item => item.id);
+const preview = params.get('preview') === '1';
+const deck = createMasteryDeck({
+  key: `${preview ? 'preview:' : ''}interval`, instrumentIds,
+  makeCards: seed => intervalCards({ instrumentIds, seed }),
+});
 const urlLanguage = params.get('lang');
 let language = ['de', 'en'].includes(urlLanguage) ? urlLanguage : loadState().state.config.language;
-const recentInstrumentIds = [];
-let question;
+let card, question;
 let selected = -1;
 let result;
-let total = 0;
-let correct = 0;
 
 const copy = () => COPY[language];
 const radioAt = index => group.children[index]?.querySelector('input');
@@ -61,6 +67,7 @@ function updateLinks() {
     if (id !== 'interval-back') url.searchParams.set('lang', language);
     if (selection.length) url.searchParams.set('instruments', tokens.join(','));
     if (params.has('errors')) url.searchParams.set('errors', params.get('errors'));
+    if (preview) url.searchParams.set('preview', '1');
     $(id).href = url.href;
   }
 }
@@ -100,6 +107,7 @@ function updateChoices() {
 
 function update() {
   const text = copy();
+  const progress = deck.progress();
   document.documentElement.lang = language;
   document.title = 'InstrumentError · ' + text.current;
   document.querySelectorAll('[data-copy]').forEach(node => { node.textContent = text[node.dataset.copy]; });
@@ -109,15 +117,18 @@ function update() {
   const instrument = getInstrument(question.instrumentId);
   $('interval-instrument').textContent = instrument.names[language];
   $('interval-family').textContent = FAMILIES.find(family => family.id === instrument.family).names[language];
-  $('interval-stats').textContent = text.progress(correct, total);
+  $('interval-stats').textContent = text.progress(progress);
   $('interval-check').hidden = !!result;
   $('interval-next').hidden = !result;
+  $('interval-next').querySelector('[data-copy="next"]').textContent = progress.complete ? text.newRound : text.next;
   const feedback = $('interval-feedback');
   feedback.closest('.entry-footer').dataset.result = result ?? '';
   if (result) {
     const heading = document.createElement('strong');
-    heading.textContent = text[result];
-    feedback.replaceChildren(heading, document.createTextNode(question.explanation[language]));
+    heading.textContent = progress.complete ? text.complete : text[result];
+    feedback.replaceChildren(heading, document.createTextNode(
+      `${question.explanation[language]}${result === 'incorrect' ? ` ${text.retry}` : ''}`
+    ));
   } else {
     feedback.textContent = invalidSelection ? text.invalid : text.choose;
   }
@@ -134,16 +145,14 @@ function select(index) {
 function check() {
   if (result || selected < 0) return;
   result = question.options[selected].offset === question.correctOffset ? 'correct' : 'incorrect';
-  if (result === 'correct') correct++;
-  total++;
+  deck.record(card.id, result === 'correct');
   update();
   $('interval-next').focus({ preventScroll: true });
 }
 
 function next() {
-  question = generateIntervalQuestion({ instrumentIds: selection.length ? selection : undefined, recentInstrumentIds });
-  recentInstrumentIds.push(question.instrumentId);
-  if (recentInstrumentIds.length > 4) recentInstrumentIds.shift();
+  card = deck.draw();
+  question = card.question;
   selected = -1;
   result = undefined;
   renderOptions();

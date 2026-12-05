@@ -1,6 +1,6 @@
 # [InstrumentError](https://adrianartacho.github.io/InstrumentError/)
 
-A browser quiz for learning instrument ranges and spotting errors in conventional instrumental notation. Read a freshly generated musical example, choose **correct** or **incorrect**, then **Resolve** to see the explanation and one possible correction.
+A browser quiz for learning instrument ranges and spotting errors in conventional instrumental notation. Read a musical example, choose **correct** or **incorrect**, then **Resolve** to see the explanation and one possible correction.
 
 **[Open the quiz →](https://adrianartacho.github.io/InstrumentError/)**
 
@@ -12,7 +12,7 @@ A browser quiz for learning instrument ranges and spotting errors in conventiona
 - Compact training view: the score, answer buttons and short resolution stay on one screen. Instrument selection and full explanations open in dialogs.
 - Range questions sit at the fringes: correct anchors are 0–2 semitones inside a boundary, incorrect anchors 1–2 semitones outside. Supporting notes and corrections stay near the same edge.
 - Family and individual-instrument selection, German/English interface, keyboard controls and fullscreen for classroom use.
-- 10 points per right answer, accuracy, streaks, ten-question rounds and recent practice history. Current questions and session progress survive a reload in the same browser. New sessions preserve lifetime totals.
+- 10 points per right answer in Spot errors, accuracy, streaks and recent practice history. Current questions and round progress survive a reload in the same browser. New Spot errors sessions preserve lifetime totals.
 - No account or backend. Answers stay in local browser storage. JSON export is available from **Progress**.
 
 The exercise concerns **ordinary playing and conventional notation**, with at most one defined issue in each incorrect question. Model qualifications and explanations distinguish range boundaries from absolute physical impossibility. For example, the tied-accent rule uses the conventional reading of an accent as a new attack; it does not claim that a held note cannot be emphasized. Extended techniques are excluded. Percussion currently means glockenspiel, xylophone, vibraphone and marimba; unpitched percussion is an expansion point.
@@ -30,6 +30,12 @@ Open `http://localhost:8000`. ES modules need an HTTP server rather than opening
 Keyboard: **K** = correct, **F** = incorrect, **Enter** = resolve / next. Answers remain changeable until Resolve. Enter then advances to the next example without scrolling. Settings are available through the gear button. There is no timer.
 
 Browser storage is device/browser specific; clearing site data removes saved progress. Private browsing or storage restrictions may prevent saving; the quiz displays a notice and remains usable for the current visit. Recent detail is bounded to 250 questions in the active session and 20 archived session summaries, while lifetime counters are retained. Export is a local backup/report, not an account sync or import feature.
+
+## Practice rounds
+
+The round counter shows how many questions you’ve mastered. A correct answer takes that question out of the round. Missed questions stay in the set and come back in random order, with other questions in between when possible. Once every question is right, **New round** refills the set and starts the counter again. Progress stays in this browser when you reload or return later.
+
+The drills track rounds independently. The selected instruments, written versus sounding range, and each direction of note entry all have their own progress. **Spot errors** draws ten examples across the selected error types for each set. A boundary round has one question per instrument; a range judgment round has one correct and one incorrect diagram per instrument. Interval practice has one question per instrument, and note entry has three per instrument in each direction.
 
 ## Enter the transposed note
 
@@ -84,6 +90,7 @@ The test command uses Node's built-in runner and has no package dependencies. Te
 - `src/engine.js`: rule registry, generators, independent detectors and explanations.
 - `src/notation.js`: responsive SVG engraving with locally vendored VexFlow.
 - `src/session.js`: versioned, validated local persistence and scoring.
+- `src/mastery-deck.js` / `src/mastery-cards.js`: local mastery progress and finite practice sets.
 - `src/app.js` / `src/i18n.js`: interface and translations.
 
 Add new errors as explicit rule generators **and** independent detectors, with a clean correction and tests. This keeps the engine extendable without turning ambiguous or merely difficult writing into a false error.

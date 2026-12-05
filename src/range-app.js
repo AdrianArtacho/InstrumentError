@@ -1,8 +1,10 @@
 import { INSTRUMENTS, getInstrument } from './instruments.js';
 import { entryPitch, entryStaffBounds } from './engine.js?v=1.5.0';
-import { generateRangeQuestion, gradeRangeBounds, rangePitchLabel, rangePracticeView } from './range-practice.js?v=1.7.0';
+import { gradeRangeBounds, rangePitchLabel, rangePracticeView } from './range-practice.js?v=1.7.0';
 import { mountRangeStaff } from './range-staff.js?v=1.7.3';
 import { loadState } from './session.js?v=1.3.0';
+import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
+import { rangeCards } from './mastery-cards.js?v=1.8.0';
 
 const COPY = {
   de: {
@@ -21,7 +23,10 @@ const COPY = {
     reference: 'Tonumfangstabellen · MUK Drive · Adrián Artacho',
     accidentals: 'Vorzeichen', accidentalNames: ['Be', 'Auflösungszeichen', 'Kreuz'],
     clefs: { treble: 'Violinschlüssel', alto: 'Altschlüssel', bass: 'Bassschlüssel', tenor: 'Tenorschlüssel' },
-    progress: (correct, total) => `${correct} / ${total} richtig`,
+    progress: ({ round, mastered, total }) => `Runde ${round} · ${mastered} / ${total} geschafft`,
+    progressHistory: ({ correct, attempted }) => `Insgesamt richtig: ${correct} von ${attempted} Versuchen`,
+    complete: 'Runde geschafft! Du hast alle Aufgaben richtig beantwortet.', newRound: 'Neue Runde',
+    retry: 'Diese Aufgabe kommt später noch einmal.',
     invalid: 'Keine passenden Instrumente im Link. Es werden alle Instrumente verwendet.',
     error: 'Das Notenbild konnte nicht geladen werden. Bitte lade die Seite neu.',
   },
@@ -41,7 +46,10 @@ const COPY = {
     reference: 'Range charts · MUK Drive · Adrián Artacho',
     accidentals: 'Accidentals', accidentalNames: ['Flat', 'Natural', 'Sharp'],
     clefs: { treble: 'Treble clef', alto: 'Alto clef', bass: 'Bass clef', tenor: 'Tenor clef' },
-    progress: (correct, total) => `${correct} / ${total} correct`,
+    progress: ({ round, mastered, total }) => `Round ${round} · ${mastered} / ${total} mastered`,
+    progressHistory: ({ correct, attempted }) => `Correct overall: ${correct} out of ${attempted} attempts`,
+    complete: 'Round complete! You answered every question correctly.', newRound: 'New round',
+    retry: 'This question will come back later.',
     invalid: 'No matching instruments in this link. All instruments will be used.',
     error: 'The notation could not be loaded. Please reload the page.',
   },
@@ -55,6 +63,12 @@ const constructing = mode === 'set';
 const tokens = params.getAll('instruments').flatMap(value => value.split(',')).map(value => value.trim()).filter(Boolean);
 const selection = INSTRUMENTS.filter(item => tokens.includes(item.id) || tokens.includes(item.family)).map(item => item.id);
 const invalidSelection = params.has('instruments') && !selection.length;
+const instrumentIds = selection.length ? selection : INSTRUMENTS.map(item => item.id);
+const preview = params.get('preview') === '1';
+const deck = createMasteryDeck({
+  key: `${preview ? 'preview:' : ''}range:${mode}:${pitchView}`, instrumentIds,
+  makeCards: seed => rangeCards({ instrumentIds, mode, seed }),
+});
 let lang = ['de', 'en'].includes(params.get('lang')) ? params.get('lang') : loadState().state.config.language;
 if (lang !== 'en') lang = 'de';
 
@@ -63,10 +77,8 @@ const other = side => side === 'lower' ? 'upper' : 'lower';
 const accButtons = [...$('range-accidentals').querySelectorAll('button')];
 const boundButtons = [...$('range-endpoints').querySelectorAll('button')];
 const choiceButtons = [...$('range-judge-controls').querySelectorAll('button')];
-const history = [];
-let question, view, staff;
+let card, question, view, staff;
 let draft, accidentals, active, choice, result, showSolution;
-let total = 0, correct = 0;
 let loading = false, failed = false;
 
 const copy = () => COPY[lang];
@@ -85,6 +97,7 @@ function updateLinks() {
     url.searchParams.set('mode', nextMode);
     url.searchParams.set('pitch', nextPitch);
     url.searchParams.set('lang', lang);
+    if (preview) url.searchParams.set('preview', '1');
     if (selection.length) url.searchParams.set('instruments', tokens.join(','));
     if (params.has('errors')) url.searchParams.set('errors', params.get('errors'));
     $(id).href = url.href;
@@ -92,6 +105,7 @@ function updateLinks() {
     else $(id).removeAttribute('aria-current');
   }
   const back = new URL('./index.html', location.href);
+  if (preview) back.searchParams.set('preview', '1');
   if (selection.length) back.searchParams.set('instruments', tokens.join(','));
   if (params.has('errors')) back.searchParams.set('errors', params.get('errors'));
   $('range-back').href = back.href;
@@ -115,7 +129,9 @@ function update() {
   $('range-clef').textContent = t.clefs[view.clef];
   $('range-prompt').textContent = constructing ? t.setPrompt : t.judgePrompt;
   $('range-help').textContent = constructing ? t.setHelp : t.judgeHelp;
-  $('range-stats').textContent = t.progress(correct, total);
+  const progress = deck.progress();
+  $('range-stats').textContent = t.progress(progress);
+  $('range-stats').title = t.progressHistory(progress);
   $('range-judge-controls').hidden = constructing;
   $('range-set-controls').hidden = !constructing;
   const shown = showSolution ? view.expected : constructing ? draft : view.proposed;
@@ -156,6 +172,7 @@ function update() {
   $('range-check').disabled = loading || failed || (constructing ? !draft.lower || !draft.upper : !choice);
   $('range-check').hidden = !!result;
   $('range-next').hidden = !result;
+  $('range-next').querySelector('span').textContent = progress.complete ? t.newRound : t.next;
   const actual = constructing ? draft : view.proposed;
   const grade = result ? gradeRangeBounds(view, actual) : null;
   $('range-solution').hidden = constructing || !grade || grade.correct;
@@ -170,11 +187,12 @@ function update() {
     feedback.textContent = failed ? t.error : invalidSelection ? t.invalid : constructing ? t.setStart : t.judgeStart;
   } else {
     const headline = document.createElement('strong');
-    headline.textContent = t[result];
+    headline.textContent = progress.complete ? t.complete : t[result];
     const expected = `${t.solution} · ${t[pitchView]}: ${noteLabel(view.expected.lower)} – ${noteLabel(view.expected.upper)}.`;
     const detail = grade.correct ? '' : ' ' + sides.map(side =>
       `${t[side]} ${noteLabel(actual[side])}: ${grade[side] === 'correct' ? t.exact : t[grade[side]]}`).join(' · ') + '.';
-    feedback.replaceChildren(headline, document.createTextNode(expected + detail));
+    const retry = result === 'incorrect' ? ` ${t.retry}` : '';
+    feedback.replaceChildren(headline, document.createTextNode(expected + detail + retry));
   }
   updateLinks();
 }
@@ -190,12 +208,8 @@ async function next() {
   accidentals = { lower: 0, upper: 0 };
   active = 'lower';
   try {
-    question = generateRangeQuestion({
-      instrumentIds: selection.length ? selection : undefined,
-      recentInstrumentIds: history.slice(-5).map(q => q.instrumentId), recentAnswers: history.map(q => q.answer),
-    });
-    history.push(question);
-    if (history.length > 10) history.shift();
+    card = deck.draw();
+    question = card.question;
     view = rangePracticeView(question, pitchView);
     staff?.destroy();
     staff = null;
@@ -256,8 +270,7 @@ function check() {
   if (loading || failed || result || (constructing ? !draft.lower || !draft.upper : !choice)) return;
   const gotIt = constructing ? gradeRangeBounds(view, draft).correct : choice === question.answer;
   result = gotIt ? 'correct' : 'incorrect';
-  if (gotIt) correct++;
-  total++;
+  deck.record(card.id, gotIt);
   update();
   $('range-next').focus({ preventScroll: true });
 }

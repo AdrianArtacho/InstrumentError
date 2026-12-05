@@ -2,10 +2,12 @@ import { notationForPitchView } from './pitch-view.js?v=1.4.0';
 import { playPitch, stopPitch } from './pitch-audio.js?v=1.3.0';
 import { readExerciseLink, makeExerciseLink } from './exercise-link.js?v=1.3.0';
 import { FAMILIES, INSTRUMENTS, getInstrument, noteName } from './instruments.js';
-import { RULES, getRule, generateQuestion, getEligibleInstruments, validateQuestion } from './engine.js?v=1.3.0';
+import { RULES, getRule, getEligibleInstruments, validateQuestion } from './engine.js?v=1.3.0';
 import { loadState, defaultState, saveState, selectAnswer, resolveAnswer, setQuestion, newSession, aggregateStats } from './session.js?v=1.3.0';
 import { renderScore } from './notation.js?v=1.4.1';
-import { TEXT } from './i18n.js?v=1.7.0';
+import { TEXT } from './i18n.js?v=1.8.0';
+import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
+import { spotCards } from './spot-cards.js?v=1.8.0';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -37,6 +39,7 @@ let busy = true;
 let saveFailed = loaded.status === 'unavailable';
 let notice = exercise.invalid ? 'invalidExercise' : loaded.status === 'corrupt' ? 'storageCorrupt' : null;
 let renderVersion = 0;
+const decks = new Map();
 const lang = () => state.config.language;
 const t = key => TEXT[lang()][key] ?? key;
 const name = item => item?.names?.[lang()] ?? '';
@@ -77,6 +80,7 @@ function practiceUrl(path, instrumentIds, options = {}) {
   url.searchParams.set('lang', lang());
   if (instrumentIds.length) url.searchParams.set('instruments', instrumentIds.join(','));
   if (params.has('errors')) url.searchParams.set('errors', state.config.ruleIds.join(','));
+  if (params.get('preview') === '1') url.searchParams.set('preview', '1');
   return url.href;
 }
 function entryPracticeUrl(direction, instrumentIds) {
@@ -143,19 +147,48 @@ function renderFilters() {
   if(restoreFamily)families.querySelector(`[data-family="${CSS.escape(restoreFamily)}"]`)?.focus({preventScroll:true});
   else if(restoreInput)document.querySelector(`.settings-content input[value="${CSS.escape(restoreInput)}"]`)?.focus({preventScroll:true});
 }
+function currentDeck() {
+  const { instrumentIds, ruleIds } = state.config;
+  const key = `spot-errors:${state.active.id}:${[...ruleIds].sort().join(',')}`;
+  const config = `${key}:${[...instrumentIds].sort().join(',')}`;
+  if (!decks.has(config)) decks.set(config, createMasteryDeck({
+    key, instrumentIds, storage,
+    makeCards: seed => spotCards({ instrumentIds, ruleIds, seed }),
+  }));
+  return decks.get(config);
+}
+function recordMastery() {
+  const current = state.active.current;
+  if (current?.phase !== 'resolved' || !current.question.masteryCardId) return;
+  const deck = currentDeck();
+  const { round, attempted } = deck.progress();
+  const question = current.question;
+  // The attempt marker makes reconciliation after a reload idempotent even
+  // if the same missed card has become current again since it was scored.
+  if (round === question.masteryRound && attempted === question.masteryAttempt) {
+    deck.record(question.masteryCardId, current.choice === question.answer);
+  }
+}
 function updateStats() {
   const stats=aggregateStats(state).session;
   $('points-stat').textContent=stats.points;
   $('accuracy-stat').textContent=stats.answered?`${stats.accuracy}%`:'—';
   $('streak-stat').textContent=stats.streak;
   $('streak-stat').title=`${stats.streak} ${t('inARow')}`;
-  const inRound=stats.answered>0&&stats.answered%10===0&&state.active.current?.phase==='resolved'?10:stats.answered%10;
-  $('round-stat').textContent=`${inRound}/10`;
-  $('round-bar').style.width=`${inRound*10}%`;
+  const { mastered, total, round } = currentDeck().progress();
+  $('round-current').textContent = `${mastered}/${total}`;
+  $('round-status').textContent = `${t('roundLabel')} ${round} · ${mastered}/${total} ${t('mastered')}`;
+  $('round-stat').title = $('round-status').textContent;
+  $('round-bar').style.width = `${100 * mastered / total}%`;
 }
 function makeQuestion() {
-  const rounds=state.active.rounds;
-  const question=generateQuestion({...state.config,recentSignatures:rounds.map(r=>r.question.signature),recentAnswers:rounds.slice(-12).map(r=>r.question.answer)});
+  const deck = currentDeck();
+  const { id, question: original } = deck.draw();
+  const { round, attempted } = deck.progress();
+  const question = {
+    ...original, id: `${original.id}-try-${state.active.stats.answered + 1}`,
+    masteryCardId: id, masteryRound: round, masteryAttempt: attempted,
+  };
   state=setQuestion(state,question);showCorrected=false;persist();updateStats();
 }
 let shownConcertPitch;
@@ -250,6 +283,7 @@ function updateAnswerControls() {
   }
   $('resolve-button').hidden=resolved;
   $('next-button').hidden=!resolved;
+  $('next-label').textContent=t(resolved && currentDeck().progress().complete ? 'newRound' : 'nextShort');
   $('resolve-button').disabled=busy||current?.phase!=='chosen';
   $('next-button').disabled=busy;
   $('feedback-placeholder').hidden=resolved;
@@ -290,11 +324,12 @@ function renderFeedback() {
     links.append(chartLink);
   }
   const ruleLink=element('a','',t('sourcesRules'));ruleLink.href='./docs/rules.md';ruleLink.target='_blank';ruleLink.rel='noopener';links.append(ruleLink);
-  const stats=aggregateStats(state).session;
-  $('milestone').hidden=!stats.answered||stats.answered%10!==0;
-  $('milestone').textContent=t('milestoneShort');
+  const complete = currentDeck().progress().complete;
+  $('milestone').hidden = !complete && (correct || !question.masteryCardId);
+  $('milestone').textContent = t(complete ? 'milestoneShort' : 'retryShort');
 }
 async function refresh() {
+  recordMastery();
   translatePage();renderFilters();updateStats();
   if(!state.active.current)makeQuestion();
   await drawQuestion();
@@ -306,7 +341,7 @@ function choose(choice) {
 }
 async function resolve() {
   if(busy||state.active.current?.phase!=='chosen')return;
-  state=resolveAnswer(state);showCorrected=false;persist();updateStats();
+  state=resolveAnswer(state);showCorrected=false;persist();recordMastery();updateStats();
   await drawQuestion();$('feedback-title').focus({preventScroll:true});
 }
 async function next() {
@@ -375,7 +410,7 @@ $('details-button').addEventListener('click',()=>openDialog('details-dialog'));
 $('help-button').addEventListener('click',()=>openDialog('help-dialog'));
 $('progress-button').addEventListener('click',()=>{renderProgress();openDialog('progress-dialog');});
 $('new-session').addEventListener('click',()=>openDialog('new-session-dialog'));
-$('confirm-new-session').addEventListener('click',async()=>{state=newSession(state);makeQuestion();$('new-session-dialog').close();if($('settings-dialog').open)$('settings-dialog').close();updateStats();await drawQuestion();$('question-heading').focus({preventScroll:true});});
+$('confirm-new-session').addEventListener('click',async()=>{state=newSession(state);decks.clear();makeQuestion();$('new-session-dialog').close();if($('settings-dialog').open)$('settings-dialog').close();updateStats();await drawQuestion();$('question-heading').focus({preventScroll:true});});
 $('export-button').addEventListener('click',()=>{
   const blob=new Blob([JSON.stringify({app:'InstrumentError',exportedAt:new Date().toISOString(),...state},null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);const link=element('a');link.href=url;link.download=`${t('exportName')}-${new Date().toISOString().slice(0,10)}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);

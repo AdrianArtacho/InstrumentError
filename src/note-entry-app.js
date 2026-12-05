@@ -1,6 +1,8 @@
-import { generateEntryQuestion, entryPitch, parseEntryKey, formatEntryKey, gradeEntryAnswer } from './engine.js?v=1.5.0';
+import { entryPitch, parseEntryKey, formatEntryKey, gradeEntryAnswer } from './engine.js?v=1.5.0';
 import { INSTRUMENTS, FAMILIES, getInstrument } from './instruments.js';
 import { mountEntryStaff } from './entry-staff.js?v=1.6.0';
+import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
+import { noteEntryCards } from './mastery-cards.js?v=1.8.0';
 import { loadState } from './session.js?v=1.3.0';
 
 const COPY = {
@@ -12,7 +14,9 @@ const COPY = {
     start: 'Setze die gesuchte Note ins Antwortsystem.', check: 'Prüfen', next: 'Weiter', showSolution: 'Lösung zeigen', showAnswer: 'Meine Note zeigen',
     good: 'Richtig.', almost: 'Richtige Tonhöhe, andere Schreibweise.', wrong: 'Noch nicht richtig.', expected: 'Gesucht:', entered: 'Deine Note:',
     accidentals: 'Vorzeichen', accidentalNames: ['Be', 'Auflösungszeichen', 'Kreuz'], clefs: { treble: 'Violinschlüssel', bass: 'Bassschlüssel', alto: 'Altschlüssel', tenor: 'Tenorschlüssel' },
-    progress: (correct, total) => `${correct} / ${total} richtig`, staff: 'Antwortsystem', emptyStaff: 'Noch keine Note gesetzt', error: 'Das Notenbild konnte nicht geladen werden. Bitte lade die Seite neu.',
+    progress: ({ mastered, total, round }) => `Runde ${round} · ${mastered} / ${total} geschafft`,
+    complete: 'Runde geschafft! Du hast alle Aufgaben richtig gelöst.', newRound: 'Neue Runde', retry: 'Diese Aufgabe kommt später noch einmal.',
+    staff: 'Antwortsystem', emptyStaff: 'Noch keine Note gesetzt', error: 'Das Notenbild konnte nicht geladen werden. Bitte lade die Seite neu.',
     noInstrument: 'Keine passenden Instrumente im Link. Es werden alle Instrumente verwendet.',
   },
   en: {
@@ -23,7 +27,9 @@ const COPY = {
     start: 'Place the requested note on the answer staff.', check: 'Check', next: 'Next', showSolution: 'Show solution', showAnswer: 'Show my note',
     good: 'Correct.', almost: 'Right pitch, different spelling.', wrong: 'Not quite.', expected: 'Expected:', entered: 'Your note:',
     accidentals: 'Accidentals', accidentalNames: ['Flat', 'Natural', 'Sharp'], clefs: { treble: 'Treble clef', bass: 'Bass clef', alto: 'Alto clef', tenor: 'Tenor clef' },
-    progress: (correct, total) => `${correct} / ${total} correct`, staff: 'Answer staff', emptyStaff: 'No note placed yet', error: 'The notation could not be loaded. Please reload the page.',
+    progress: ({ mastered, total, round }) => `Round ${round} · ${mastered} / ${total} mastered`,
+    complete: 'Round complete! You answered every question correctly.', newRound: 'New round', retry: 'This question will come back later.',
+    staff: 'Answer staff', emptyStaff: 'No note placed yet', error: 'The notation could not be loaded. Please reload the page.',
     noInstrument: 'No matching instruments in this link. All instruments will be used.',
   },
 };
@@ -38,19 +44,21 @@ const tokens = params.getAll('instruments').flatMap(s => s.split(',')).map(s => 
 const selected = INSTRUMENTS.filter(i => tokens.includes(i.id) || (FAMILIES.some(f => f.id === i.family) && tokens.includes(i.family)));
 const instrumentIds = selected.length ? selected.map(i => i.id) : INSTRUMENTS.map(i => i.id);
 const invalidSelection = params.has('instruments') && !selected.length;
+const preview = params.get('preview') === '1';
+const deck = createMasteryDeck({
+  key: `${preview ? 'preview:' : ''}note-entry:${direction}`, instrumentIds,
+  makeCards: seed => noteEntryCards({ instrumentIds, direction, seed }),
+});
 let lang = params.get('lang') === 'en' || params.get('lang') === 'de'
   ? params.get('lang') : loadState().state.config.language;
 if (lang !== 'en') lang = 'de';
 
-let question, givenStaff, staff, result;
+let card, question, givenStaff, staff, result;
 let step = null;
 let accidental = 0;
 let showSolution = false;
 let loading = false;
 let failed = false;
-let total = 0;
-let correct = 0;
-const recentSignatures = [];
 
 const c = () => COPY[lang];
 const namedKey = key => formatEntryKey(key, lang);
@@ -70,16 +78,19 @@ function updateLinks() {
     interval.searchParams.set('lang', lang);
     if (params.has('instruments')) interval.searchParams.set('instruments', tokens.join(','));
     if (params.has('errors')) interval.searchParams.set('errors', params.get('errors'));
+    if (preview) interval.searchParams.set('preview', '1');
     intervalLink.href = interval.href;
   }
   const back = new URL('./index.html', location.href);
   if (selected.length) back.searchParams.set('instruments', tokens.join(','));
   if (params.has('errors')) back.searchParams.set('errors', params.get('errors'));
+  if (preview) back.searchParams.set('preview', '1');
   $('back-to-quiz').href = back.href;
 }
 
 function update() {
   const copy = c();
+  const progress = deck.progress();
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-copy]').forEach(node => { node.textContent = copy[node.dataset.copy]; });
   $('entry-language').textContent = lang === 'de' ? 'EN' : 'DE';
@@ -92,7 +103,7 @@ function update() {
   $('answer-label').textContent = forwardMode ? copy.sounding : copy.written;
   $('given-clef').textContent = copy.clefs[question.given.clef];
   $('answer-clef').textContent = copy.clefs[question.expected.clef];
-  $('entry-stats').textContent = copy.progress(correct, total);
+  $('entry-stats').textContent = copy.progress(progress);
   $('entry-answer-kicker').textContent = showSolution ? copy.solution : copy.answer;
   givenStaff?.update({ label: `${$('given-label').textContent} · ${$('given-clef').textContent} · ${namedKey(question.given.key)}` });
   const shown = showSolution ? parseEntryKey(question.expected.key) : { step, accidental };
@@ -112,6 +123,7 @@ function update() {
   $('entry-check').disabled = loading || failed || step == null;
   $('entry-check').hidden = !!result;
   $('entry-next').hidden = !result;
+  $('entry-next').textContent = progress.complete ? copy.newRound : copy.next;
   $('entry-solution').hidden = !result || result === 'correct';
   $('entry-solution').textContent = showSolution ? copy.showAnswer : copy.showSolution;
   $('entry-solution').setAttribute('aria-pressed', String(showSolution));
@@ -123,9 +135,9 @@ function update() {
     const heading = document.createElement('strong');
     const entered = namedKey(entryPitch(step, accidental).key);
     const expected = namedKey(question.expected.key);
-    heading.textContent = result === 'correct' ? copy.good : result === 'enharmonic' ? copy.almost : copy.wrong;
+    heading.textContent = progress.complete ? copy.complete : result === 'correct' ? copy.good : result === 'enharmonic' ? copy.almost : copy.wrong;
     feedback.replaceChildren(heading, document.createTextNode(
-      `${result === 'correct' ? '' : `${copy.entered} ${entered}. ${copy.expected} ${expected}. `}${question.explanation[lang]}`
+      `${result === 'correct' ? '' : `${copy.entered} ${entered}. ${copy.expected} ${expected}. `}${question.explanation[lang]}${result === 'correct' ? '' : ` ${copy.retry}`}`
     ));
   }
   updateLinks();
@@ -144,9 +156,8 @@ async function nextQuestion(focus = true) {
   showSolution = false;
   failed = false;
   try {
-    question = generateEntryQuestion({ direction, instrumentIds, recentSignatures });
-    recentSignatures.push(question.signature);
-    if (recentSignatures.length > 12) recentSignatures.shift();
+    card = deck.draw();
+    question = card.question;
     update();
     [givenStaff, staff] = await Promise.all([
       mountEntryStaff($('entry-given-score'), { clef: question.given.clef, ...parseEntryKey(question.given.key), readOnly: true }),
@@ -170,8 +181,7 @@ async function nextQuestion(focus = true) {
 function checkAnswer() {
   if (loading || failed || result || step == null) return;
   result = gradeEntryAnswer(question, { step, accidental });
-  total++;
-  if (result === 'correct') correct++;
+  deck.record(card.id, result === 'correct');
   update();
   $('entry-next').focus({ preventScroll: true });
 }
