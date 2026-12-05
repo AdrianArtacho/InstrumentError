@@ -3,68 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173f43">
-  <title>InstrumentError · Transpositionsintervalle</title>
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=1.6.0">
-  <link rel="stylesheet" href="./note-entry.css?v=1.6.0">
-  <link rel="stylesheet" href="./interval-practice.css?v=1.6.0">
-  <link rel="stylesheet" href="./exercise-menu.css?v=1.9.1">
+  <title>Instrumentation ist umgezogen</title>
+  <link rel="canonical" href="https://muk-labs.github.io/Instrumentation/interval-practice.html">
+  <style>
+    :root { color-scheme: light dark; }
+    body { max-width: 34rem; margin: 4rem auto; padding: 0 1.5rem; font: 1rem/1.6 system-ui, sans-serif; }
+    h1 { line-height: 1.2; }
+  </style>
 </head>
-<body class="entry-page">
-  <main class="entry-main interval-main">
-    <header class="entry-header">
-      <nav class="entry-navigation" aria-label="InstrumentError">
-        <a id="interval-back" href="./index.html" data-copy="back">← Fehler erkennen</a>
-        <div class="exercise-menu-tools">
-          <button id="exercise-menu-button" class="exercise-menu-button" type="button">Übungen</button>
-          <button id="fullscreen-button" class="exercise-menu-button exercise-fullscreen-button" type="button" aria-label="Vollbild" title="Vollbild">
-            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M8 3H3v5m9-5h5v5M3 12v5h5m9-5v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span data-fullscreen-label>Vollbild</span>
-          </button>
-          <button id="interval-language" class="language-button" type="button" aria-label="Switch to English">EN</button>
-        </div>
-      </nav>
-      <div class="entry-mode-row">
-        <h1 class="section-label" data-copy="title">TRANSPOSITION · INTERVALL WÄHLEN</h1>
-        <nav class="entry-directions" id="interval-modes" aria-label="Transpositionsübungen">
-          <a id="interval-forward" href="./note-entry.html?direction=written-to-sounding" data-copy="forward">Notiert → Klingend</a>
-          <a id="interval-reverse" href="./note-entry.html?direction=sounding-to-written" data-copy="reverse">Klingend → Notiert</a>
-          <a id="interval-current" aria-current="page" href="./interval-practice.html" data-copy="current">Intervall wählen</a>
-        </nav>
-      </div>
-    </header>
-    <div class="interval-grid">
-      <section class="entry-card interval-instrument-card" aria-labelledby="interval-instrument">
-        <div>
-          <p class="section-label" data-copy="instrument">INSTRUMENT</p>
-          <h2 id="interval-instrument">…</h2>
-          <p id="interval-family" class="interval-family"></p>
-        </div>
-        <p class="interval-reference" data-copy="reference">Von der notierten Note zum klingenden Ton</p>
-      </section>
-      <section class="entry-card interval-options-card" aria-labelledby="interval-prompt">
-        <div class="entry-card-title">
-          <p class="section-label" data-copy="options">ANTWORTMÖGLICHKEITEN</p>
-          <p id="interval-stats" class="entry-stats"></p>
-        </div>
-        <h2 id="interval-prompt" data-copy="prompt">Wie klingt das Instrument im Vergleich zur Notation?</h2>
-        <div id="interval-options" class="interval-options" role="radiogroup" aria-labelledby="interval-prompt" aria-describedby="interval-help"></div>
-      </section>
-    </div>
-    <p id="interval-help" class="entry-staff-help" data-copy="help">Mit ↑ und ↓ wählen, mit Enter prüfen und weitergehen. Du kannst die Antwort auch anklicken.</p>
-    <div class="entry-footer">
-      <div class="entry-feedback">
-        <p id="interval-feedback" role="status"></p>
-        <p id="fullscreen-status" class="exercise-fullscreen-status" role="status" hidden></p>
-      </div>
-      <div class="entry-actions">
-        <button type="button" id="interval-check" class="primary-button" disabled><span data-copy="check">Prüfen</span><kbd>↵</kbd></button>
-        <button type="button" id="interval-next" class="primary-button" hidden><span data-copy="next">Weiter</span><kbd>↵</kbd></button>
-      </div>
-    </div>
+<body>
+  <main>
+    <h1>Instrumentation ist umgezogen</h1>
+    <p>Die Übungen, Klanglabore und Orchesterbesetzungen findest du jetzt bei MUK-Labs.</p>
+    <p lang="en">The exercises, sound labs, and orchestra explorer have moved to MUK-Labs.</p>
+    <p><a id="instrumentation-link" href="https://muk-labs.github.io/Instrumentation/interval-practice.html">Weiter zu Instrumentation <span lang="en">/ Continue to Instrumentation</span></a></p>
   </main>
-  <noscript><p class="noscript">Please enable JavaScript to use InstrumentError.</p></noscript>
-  <script type="module" src="./src/interval-app.js?v=1.14.0"></script>
+  <script src="/InstrumentError/forward.js"></script>
 </body>
 </html>

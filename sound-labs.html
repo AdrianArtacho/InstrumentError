@@ -3,59 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173f43">
-  <meta name="description" content="Explore vibrating strings, brass valves and slides and membrane tension with interactive diagrams and synthetic sound.">
-  <title>InstrumentError · Klanglabore</title>
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=1.6.0">
-  <link rel="stylesheet" href="./exercise-menu.css?v=1.9.1">
-  <link rel="stylesheet" href="./sound-labs.css?v=1.13.0">
-  <link rel="stylesheet" href="./lab-strings.css?v=1.11.0">
-  <link rel="stylesheet" href="./lab-winds.css?v=1.12.0">
-  <link rel="stylesheet" href="./lab-percussion.css?v=1.11.0">
-  <link rel="stylesheet" href="./lab-percussion-extras.css?v=1.11.0">
+  <title>Instrumentation ist umgezogen</title>
+  <link rel="canonical" href="https://muk-labs.github.io/Instrumentation/sound-labs.html">
+  <style>
+    :root { color-scheme: light dark; }
+    body { max-width: 34rem; margin: 4rem auto; padding: 0 1.5rem; font: 1rem/1.6 system-ui, sans-serif; }
+    h1 { line-height: 1.2; }
+  </style>
 </head>
-<body class="lab-page">
-  <a class="skip-link" href="#lab-title" data-copy="skip">Zum Klanglabor</a>
-  <main class="lab-shell">
-    <header class="lab-header">
-      <div class="lab-top">
-        <a id="lab-back" href="./index.html" class="lab-home"><img src="./icon.svg" alt="" width="24" height="24">InstrumentError</a>
-        <div class="exercise-menu-tools">
-          <button type="button" class="exercise-menu-button" id="exercise-menu-button">Übungen</button>
-          <button type="button" class="exercise-menu-button exercise-fullscreen-button" id="fullscreen-button" aria-label="Vollbild" title="Vollbild">
-            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M8 3H3v5m9-5h5v5M3 12v5h5m9-5v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span data-fullscreen-label>Vollbild</span>
-          </button>
-          <button type="button" class="language-button" id="lab-language" aria-label="Switch to English">EN</button>
-        </div>
-      </div>
-      <nav class="lab-tabs" aria-label="Klanglabore" id="lab-nav">
-        <a data-lab="" href="./sound-labs.html" data-copy="overview">Übersicht</a>
-        <a data-lab="strings" href="?lab=strings" data-copy="strings">Saitenlabor</a>
-        <a data-lab="winds" href="?lab=winds" data-copy="winds">Ventillabor</a>
-        <a data-lab="percussion" href="?lab=percussion" data-copy="percussion">Schlaglabor</a>
-        <a id="lab-orchestra" href="./orchestra.html" data-copy="orchestra">Orchesterbesetzungen</a>
-      </nav>
-    </header>
-    <div class="lab-intro">
-      <p class="lab-kicker" id="lab-topic"></p>
-      <h1 id="lab-title" tabindex="-1">Klanglabore</h1>
-      <p id="lab-description"></p>
-    </div>
-    <nav class="lab-experiment-tabs" id="lab-experiments" aria-label="Schlaglabor-Experimente" hidden>
-      <a data-experiment="membrane" href="?lab=percussion" data-copy="membrane">Membran</a>
-      <a data-experiment="bar" href="?lab=percussion&amp;experiment=bar" data-copy="bar">Klangstab</a>
-      <a data-experiment="beats" href="?lab=percussion&amp;experiment=beats" data-copy="beats">Schwebung</a>
-    </nav>
-    <div id="lab-content"></div>
-    <div class="lab-notices">
-      <p id="lab-audio-status" class="lab-note" role="status" hidden></p>
-      <p id="fullscreen-status" class="exercise-fullscreen-status" role="status" hidden></p>
-    </div>
-    <footer id="lab-sources" class="lab-sources"></footer>
+<body>
+  <main>
+    <h1>Instrumentation ist umgezogen</h1>
+    <p>Die Übungen, Klanglabore und Orchesterbesetzungen findest du jetzt bei MUK-Labs.</p>
+    <p lang="en">The exercises, sound labs, and orchestra explorer have moved to MUK-Labs.</p>
+    <p><a id="instrumentation-link" href="https://muk-labs.github.io/Instrumentation/sound-labs.html">Weiter zu Instrumentation <span lang="en">/ Continue to Instrumentation</span></a></p>
   </main>
-  <noscript><p class="noscript">Please enable JavaScript to use the sound labs.</p></noscript>
-  <script type="module" src="./src/sound-labs-app.js?v=1.14.0"></script>
+  <script src="/InstrumentError/forward.js"></script>
 </body>
 </html>

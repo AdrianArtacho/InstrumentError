@@ -3,98 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173f43">
-  <meta name="description" content="Train the lowest and highest notes of orchestral instruments in written or sounding pitch.">
-  <title>InstrumentError · Tonumfang</title>
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=1.7.0">
-  <link rel="stylesheet" href="./note-entry.css?v=1.6.0">
-  <link rel="stylesheet" href="./range-practice.css?v=1.7.3">
-  <link rel="stylesheet" href="./exercise-menu.css?v=1.9.1">
+  <title>Instrumentation ist umgezogen</title>
+  <link rel="canonical" href="https://muk-labs.github.io/Instrumentation/range-practice.html">
+  <style>
+    :root { color-scheme: light dark; }
+    body { max-width: 34rem; margin: 4rem auto; padding: 0 1.5rem; font: 1rem/1.6 system-ui, sans-serif; }
+    h1 { line-height: 1.2; }
+  </style>
 </head>
-<body class="entry-page">
-  <main class="entry-main range-main">
-    <header class="entry-header">
-      <nav class="entry-navigation" aria-label="InstrumentError">
-        <a id="range-back" href="./index.html" data-copy="back">← Fehler erkennen</a>
-        <div class="exercise-menu-tools">
-          <button id="exercise-menu-button" class="exercise-menu-button" type="button">Übungen</button>
-          <button id="fullscreen-button" class="exercise-menu-button exercise-fullscreen-button" type="button" aria-label="Vollbild" title="Vollbild">
-            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M8 3H3v5m9-5h5v5M3 12v5h5m9-5v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span data-fullscreen-label>Vollbild</span>
-          </button>
-          <button id="range-language" class="language-button" type="button" aria-label="Switch to English">EN</button>
-        </div>
-      </nav>
-      <div class="entry-mode-row">
-        <p class="section-label" data-copy="eyebrow">TONUMFANG · TRAINING</p>
-        <div class="range-switches">
-          <nav id="range-modes" class="entry-directions" aria-label="Übung">
-            <a id="range-judge" href="?mode=judge" data-copy="judge">Tonumfang beurteilen</a>
-            <a id="range-set" href="?mode=set" data-copy="set">Grenztöne setzen</a>
-          </nav>
-          <nav id="range-pitches" class="entry-directions" aria-label="Tonhöhenansicht">
-            <a id="range-written" href="?pitch=written" data-copy="written">Notiert</a>
-            <a id="range-sounding" href="?pitch=sounding" data-copy="sounding">Klingend</a>
-          </nav>
-        </div>
-      </div>
-      <div class="entry-title-row">
-        <div>
-          <h1 id="range-instrument">…</h1>
-          <p id="range-prompt"></p>
-        </div>
-        <p id="range-stats" class="entry-stats"></p>
-      </div>
-    </header>
-    <div class="range-workspace">
-      <section class="entry-card range-score-card" aria-labelledby="range-score-title">
-        <header class="entry-card-title">
-          <h2 class="section-label" id="range-score-title"></h2>
-          <span id="range-clef" class="clef-badge"></span>
-        </header>
-        <ul class="range-legend" id="range-legend" hidden>
-          <li class="range-legend-entered" data-copy="entered">Dein Umfang</li>
-          <li class="range-legend-reference" data-copy="solution">Referenzumfang</li>
-        </ul>
-        <div id="range-score" class="range-score"></div>
-      </section>
-      <section class="entry-card range-control-card" aria-labelledby="range-control-title">
-        <h2 id="range-control-title" class="section-label" data-copy="answer">DEINE ANTWORT</h2>
-        <div id="range-judge-controls" role="group" class="range-control-group">
-          <button type="button" class="range-control" data-judgment="correct" aria-pressed="false"><span data-copy="choiceCorrect">Stimmt</span><kbd>K</kbd></button>
-          <button type="button" class="range-control" data-judgment="incorrect" aria-pressed="false"><span data-copy="choiceIncorrect">Stimmt nicht</span><kbd>F</kbd></button>
-        </div>
-        <div id="range-set-controls" hidden>
-          <div class="range-control-group" role="group" id="range-endpoints">
-            <button type="button" class="range-control" data-bound="upper" aria-pressed="false"><span><span data-copy="upper">Höchster Ton</span><strong id="range-upper-name">—</strong></span><kbd>2</kbd></button>
-            <button type="button" class="range-control" data-bound="lower" aria-pressed="true"><span><span data-copy="lower">Tiefster Ton</span><strong id="range-lower-name">—</strong></span><kbd>1</kbd></button>
-          </div>
-          <div class="range-accidentals entry-accidentals" id="range-accidentals" role="group" aria-label="Vorzeichen">
-            <button type="button" data-accidental="-1" aria-label="Be">♭</button>
-            <button type="button" data-accidental="0" aria-label="Auflösungszeichen">♮</button>
-            <button type="button" data-accidental="1" aria-label="Kreuz">♯</button>
-          </div>
-        </div>
-        <p id="range-help" class="entry-staff-help"></p>
-      </section>
-    </div>
-    <div class="entry-footer range-footer">
-      <div class="entry-feedback">
-        <div id="range-feedback" role="status" aria-atomic="true"></div>
-        <p id="fullscreen-status" class="exercise-fullscreen-status" role="status" hidden></p>
-        <p id="range-model-note" class="range-model-note" hidden></p>
-        <a id="range-reference" class="range-reference" href="https://mukuni-my.sharepoint.com/:f:/g/personal/a_artacho_muk_ac_at/IgBVvBVP6pwGQ7s0uGhQiRvqAb90Msb3DzYXnXqyjsv2p8c?e=pzRmT0" target="_blank" rel="noopener" data-copy="reference" hidden>Tonumfangstabellen · MUK Drive · Adrián Artacho</a>
-      </div>
-      <div class="entry-actions">
-        <button type="button" id="range-solution" class="secondary-button" hidden></button>
-        <button type="button" id="range-check" class="primary-button" disabled><span data-copy="check">Prüfen</span><kbd aria-hidden="true">↵</kbd></button>
-        <button type="button" id="range-next" class="primary-button" hidden><span data-copy="next">Weiter</span><kbd aria-hidden="true">↵</kbd></button>
-      </div>
-    </div>
+<body>
+  <main>
+    <h1>Instrumentation ist umgezogen</h1>
+    <p>Die Übungen, Klanglabore und Orchesterbesetzungen findest du jetzt bei MUK-Labs.</p>
+    <p lang="en">The exercises, sound labs, and orchestra explorer have moved to MUK-Labs.</p>
+    <p><a id="instrumentation-link" href="https://muk-labs.github.io/Instrumentation/range-practice.html">Weiter zu Instrumentation <span lang="en">/ Continue to Instrumentation</span></a></p>
   </main>
-  <noscript><p class="noscript">Please enable JavaScript to use InstrumentError.</p></noscript>
-  <script src="./vendor/vexflow.js"></script>
-  <script type="module" src="./src/range-app.js?v=1.14.0"></script>
+  <script src="/InstrumentError/forward.js"></script>
 </body>
 </html>
