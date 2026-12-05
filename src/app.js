@@ -8,8 +8,8 @@ import { renderScore } from './notation.js?v=1.4.1';
 import { TEXT } from './i18n.js?v=1.8.0';
 import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
 import { spotCards } from './spot-cards.js?v=1.8.0';
-import { createExerciseMenu } from './exercise-menu.js?v=1.11.0';
-import { exerciseUrl } from './exercise-routes.js?v=1.11.0';
+import { createExerciseMenu } from './exercise-menu.js?v=1.14.0';
+import { exerciseUrl } from './exercise-routes.js?v=1.14.0';
 import { createFullscreenControl } from './fullscreen-control.js?v=1.9.1';
 
 const $ = id => document.getElementById(id);

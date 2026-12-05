@@ -1,11 +1,11 @@
-import { exerciseUrl } from './exercise-routes.js?v=1.11.0';
+import { exerciseUrl } from './exercise-routes.js?v=1.14.0';
 
 const GROUPS = [
   ['notation', ['spot']],
   ['range', ['range-judge', 'range-set']],
   ['transposition', ['interval', 'written-to-sounding', 'sounding-to-written']],
   ['harmonics', ['harmonics-judge', 'harmonics-set']],
-  ['explore', ['sound-labs']],
+  ['explore', ['sound-labs', 'orchestra']],
 ];
 const LAB_VIEWS = new Set(['lab-strings', 'lab-winds', 'lab-percussion']);
 
@@ -23,6 +23,7 @@ const COPY = {
       'harmonics-judge': ['Klangton prüfen', 'Passt der Klangton zum Flageolettgriff?'],
       'harmonics-set': ['Klangton setzen', 'Notiere den klingenden Teilton zum Griff.'],
       'sound-labs': ['Klanglabore', 'Zupfe eine Saite, schalte Ventile und stimme ein Trommelfell.'],
+      orchestra: ['Orchesterbesetzungen', 'Vergleiche, welche Instrumente in verschiedenen Werken spielen.'],
     },
   },
   en: {
@@ -38,6 +39,7 @@ const COPY = {
       'harmonics-judge': ['Judge the sounding pitch', 'Does the sounding pitch match the harmonic fingering?'],
       'harmonics-set': ['Enter the sounding pitch', 'Notate the partial that sounds from the fingering.'],
       'sound-labs': ['Sound labs', 'Pluck a string, switch valves and tune a drumhead.'],
+      orchestra: ['Orchestral forces', 'Compare which instruments play in different works.'],
     },
   },
 };

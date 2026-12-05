@@ -1,4 +1,4 @@
-import { createExerciseMenu } from './exercise-menu.js?v=1.11.0';
+import { createExerciseMenu } from './exercise-menu.js?v=1.14.0';
 import { createFullscreenControl, fullscreenOffered } from './fullscreen-control.js?v=1.9.1';
 import { loadState } from './session.js?v=1.3.0';
 import { createLabAudio } from './lab-audio.js?v=1.11.0';
@@ -6,6 +6,7 @@ import { createLabAudio } from './lab-audio.js?v=1.11.0';
 const COPY = {
   de: {
     skip: 'Zum Klanglabor', overview: 'Übersicht', strings: 'Saitenlabor', winds: 'Ventillabor', percussion: 'Schlaglabor',
+    orchestra: 'Orchesterbesetzungen',
     series: 'KLANGLABORE', title: 'Wie Instrumente klingen',
     description: 'Zupfe eine Saite, verfolge den Luftweg durch Ventile und Züge oder spanne ein Trommelfell. Verändere etwas und vergleiche, was du siehst und hörst.',
     models: 'Die Klänge werden aus vereinfachten akustischen Modellen erzeugt.', open: 'Labor öffnen',
@@ -23,6 +24,7 @@ const COPY = {
   },
   en: {
     skip: 'Skip to sound lab', overview: 'Overview', strings: 'String lab', winds: 'Valve lab', percussion: 'Percussion lab',
+    orchestra: 'Orchestral forces',
     series: 'SOUND LABS', title: 'How instruments make sound',
     description: 'Pluck a string, trace the air through brass tubing, or tighten a drumhead. Change one thing and compare what you see and hear.',
     models: 'The sounds are synthesized from simplified acoustic models.', open: 'Open lab',
@@ -152,6 +154,7 @@ async function render() {
   menu.update({ language });
   fullscreen.update(language);
   $('lab-back').href = menu.href('spot');
+  $('lab-orchestra').href = menu.href('orchestra');
   $('lab-nav').setAttribute('aria-label', text.allLabs);
   for (const tab of $('lab-nav').querySelectorAll('[data-lab]')) {
     tab.href = menu.href(route(tab.dataset.lab));

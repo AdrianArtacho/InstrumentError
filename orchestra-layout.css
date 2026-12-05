@@ -1,0 +1,190 @@
+.orchestra-plan {
+  min-width: 0;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.orchestra-plan-caption {
+  display: grid;
+  gap: .22rem;
+  margin-bottom: .65rem;
+}
+
+.orchestra-plan-caption strong { font: normal 1.23rem/1.2 var(--serif, Georgia, serif); }
+.orchestra-plan-caption span, .orchestra-plan-footnote { color: #536868; font-size: .79rem; }
+
+.orchestra-plan-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #d5dfd4;
+  border-radius: .82rem;
+  padding: clamp(.55rem, 2vw, 1.15rem);
+  background: linear-gradient(185deg, #f3f5ef, #faf8ef);
+}
+
+.orchestra-plan-stage-lines {
+  position: absolute;
+  inset: .5rem 1.3% auto;
+  width: 97.4%;
+  height: calc(100% - 3.4rem);
+  z-index: -1;
+  pointer-events: none;
+  color: #b7c8b8;
+}
+
+.orchestra-plan-stage-lines path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: .63;
+}
+
+.orchestra-plan-stage-lines path:last-child { stroke-dasharray: 4 5; opacity: .45; }
+.orchestra-plan-sections { display: grid; justify-items: center; gap: .54rem; position: relative; }
+.orchestra-plan-zone { max-width: 100%; }
+
+.orchestra-plan-zone--percussion {
+  --tile-wash: #f7e7d4;
+  --tile-stroke: #d7b897;
+  --tile-ink: #724720;
+}
+.orchestra-plan-zone--brass {
+  --tile-wash: #f4e3df;
+  --tile-stroke: #d8ada4;
+  --tile-ink: #823e32;
+}
+.orchestra-plan-zone--woodwinds {
+  --tile-wash: #e3eee9;
+  --tile-stroke: #aacbbe;
+  --tile-ink: #245c53;
+}
+.orchestra-plan-zone--other {
+  --tile-wash: #efe8f1;
+  --tile-stroke: #cbb8d1;
+  --tile-ink: #624574;
+}
+.orchestra-plan-zone--strings {
+  --tile-wash: #e8ecd8;
+  --tile-stroke: #bfc9a3;
+  --tile-ink: #45572e;
+}
+
+.orchestra-plan-zone-label {
+  margin: 0 0 .23rem;
+  color: var(--tile-ink);
+  text-align: center;
+  font-size: .64rem;
+  line-height: 1.3;
+  letter-spacing: .08em;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.orchestra-plan-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: .3rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.orchestra-plan-tile {
+  min-width: min(4.5rem, 100%);
+  max-width: min(17rem, 100%);
+  padding: .3rem .44rem;
+  border: 1px solid var(--tile-stroke);
+  border-radius: .43rem;
+  background: var(--tile-wash);
+  color: var(--tile-ink);
+  overflow-wrap: anywhere;
+}
+
+.orchestra-plan-tile-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .3rem;
+  min-height: 1.15rem;
+}
+
+.orchestra-plan-tile-name { font-size: .78rem; font-weight: 660; }
+.orchestra-plan-count {
+  flex: 0 0 auto;
+  min-width: 1.13rem;
+  padding: 0 .24rem;
+  border-radius: .4rem;
+  background: var(--tile-ink);
+  color: #fff;
+  text-align: center;
+  font-size: .65rem;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+}
+
+.orchestra-plan-doubling { display: block; margin-top: .13rem; font-size: .69rem; }
+.orchestra-plan-zone--strings .orchestra-plan-tile {
+  border-radius: .48rem .48rem .72rem .72rem;
+  min-width: min(5.5rem, 100%);
+  padding-inline: .5rem;
+}
+
+.orchestra-plan-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: 4.1rem;
+  margin: .28rem 0 0;
+}
+
+.orchestra-plan-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--tile-ink);
+}
+
+.orchestra-plan-podium {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .34rem;
+  position: relative;
+  width: fit-content;
+  margin: .55rem auto 0;
+  padding: .22rem .58rem;
+  border-radius: .35rem;
+  background: #e0e9e0;
+  color: #32504c;
+  text-align: center;
+  font-size: .71rem;
+  font-weight: 680;
+}
+
+.orchestra-plan-podium span {
+  width: .44rem;
+  height: .44rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.orchestra-plan-audience {
+  margin-top: .32rem;
+  color: #677b75;
+  text-align: center;
+  font-size: .63rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.orchestra-plan-footnote { margin-top: .5rem; }
+
+@media (min-width: 900px) {
+  .orchestra-plan-zone--strings .orchestra-plan-tiles:has(> :nth-child(5):last-child) > :is(:first-child, :last-child) {
+    margin-top: -.25rem;
+  }
+}

@@ -17,6 +17,7 @@ test('all exercise URLs stay on the repository subpath and select their mode', (
     ['harmonics-judge', 'harmonics.html', { mode: 'judge' }],
     ['harmonics-set', 'harmonics.html', { mode: 'set' }],
     ['sound-labs', 'sound-labs.html', {}],
+    ['orchestra', 'orchestra.html', {}],
     ['lab-strings', 'sound-labs.html', { lab: 'strings' }],
     ['lab-winds', 'sound-labs.html', { lab: 'winds' }],
     ['lab-percussion', 'sound-labs.html', { lab: 'percussion' }],
@@ -127,4 +128,21 @@ test('switching sound labs carries exercise context without leaking lab selectio
   const back = follow('spot', percussion, 'lab-percussion');
   assert.equal(back.searchParams.has('lab'), false);
   assert.deepEqual(readExerciseLink(back.searchParams), readExerciseLink(new URL(source).searchParams));
+});
+
+test('orchestral forces keeps the original quiz context without carrying explorer controls to other pages', () => {
+  const source = root + '?instruments=strings&errors=written-range&fullscreen=1&preview=1';
+  const lab = follow('lab-winds', source, 'spot', { language: 'en', instrumentIds: ['horn-f'] });
+  const orchestra = follow('orchestra', lab, 'lab-winds');
+  assert.equal(orchestra.searchParams.has('lab'), false);
+  assert.equal(orchestra.searchParams.get('instruments'), 'horn-f');
+  assert.equal(orchestra.searchParams.get('lang'), 'en');
+  assert.equal(orchestra.searchParams.get('fullscreen'), '1');
+  orchestra.searchParams.set('work', 'beethoven-4');
+  orchestra.searchParams.set('sort', 'composer');
+  const back = follow('spot', orchestra, 'orchestra');
+  assert.equal(back.searchParams.has('work'), false);
+  assert.equal(back.searchParams.has('sort'), false);
+  assert.deepEqual(readExerciseLink(back.searchParams), readExerciseLink(new URL(source).searchParams));
+  assert.equal(back.searchParams.get('preview'), '1');
 });

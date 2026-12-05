@@ -2,7 +2,7 @@ import { FAMILIES, INSTRUMENTS, getInstrument } from './instruments.js';
 import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
 import { intervalCards } from './mastery-cards.js?v=1.8.0';
 import { loadState } from './session.js?v=1.3.0';
-import { createExerciseMenu } from './exercise-menu.js?v=1.11.0';
+import { createExerciseMenu } from './exercise-menu.js?v=1.14.0';
 import { createFullscreenControl, fullscreenOffered } from './fullscreen-control.js?v=1.9.1';
 
 const COPY = {

@@ -43,6 +43,14 @@ The round counter shows how many questions you’ve mastered. A correct answer t
 
 The drills track rounds independently. The selected instruments, written versus sounding range, and each direction of note entry all have their own progress. **Spot errors** draws ten examples across the selected error types for each set. A boundary round has one question per instrument; a range judgment round has one correct and one incorrect diagram per instrument. Interval practice has one question per instrument, and note entry has three per instrument in each direction.
 
+## Explore orchestral forces
+
+Open **Übungen → Erkunden → Orchesterbesetzungen** or share the [orchestral forces explorer](https://adrianartacho.github.io/InstrumentError/orchestra.html). The works are sorted by composition year by default; switch to composer or search by title, composer, or year. Select a work to see its orchestration, instrument doublings and the source or score link.
+
+The stage diagram groups instruments schematically. It shows string-player numbers only when the score, composer, publisher, or a separately labelled historical record supplies them. A work such as [Beethoven’s Fourth](https://adrianartacho.github.io/InstrumentError/orchestra.html?work=beethoven-4) lets you compare the same score with reconstructed string forces for different performances. For a sharable view, select the work and performance and copy the page URL.
+
+See the [source survey and data guide](docs/orchestra-sources.md) for what the different resources can establish and how to add entries.
+
 ## Explore sound production
 
 Open **Übungen → Klanglabore** from a drill, or share a link to a specific experiment:

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173f43">
+  <meta name="description" content="Explore the orchestral forces for repertoire works, with score links and historical performance sizes.">
+  <title>InstrumentError · Orchesterbesetzungen</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css?v=1.6.0">
+  <link rel="stylesheet" href="./exercise-menu.css?v=1.9.1">
+  <link rel="stylesheet" href="./sound-labs.css?v=1.13.0">
+  <link rel="stylesheet" href="./orchestra.css?v=1.14.0">
+  <link rel="stylesheet" href="./orchestra-layout.css?v=1.14.0">
+</head>
+<body class="lab-page orchestra-page">
+  <a class="skip-link" href="#orchestra-title" data-copy="skip">Zu den Orchesterbesetzungen</a>
+  <main class="lab-shell">
+    <header class="lab-header">
+      <div class="lab-top">
+        <a id="orchestra-home" href="./index.html" class="lab-home"><img src="./icon.svg" alt="" width="24" height="24">InstrumentError</a>
+        <div class="exercise-menu-tools">
+          <button type="button" class="exercise-menu-button" id="exercise-menu-button">Übungen</button>
+          <button type="button" class="exercise-menu-button exercise-fullscreen-button" id="fullscreen-button" aria-label="Vollbild" title="Vollbild">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M8 3H3v5m9-5h5v5M3 12v5h5m9-5h5v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-fullscreen-label>Vollbild</span>
+          </button>
+          <button type="button" class="language-button" id="orchestra-language" aria-label="Switch to English">EN</button>
+        </div>
+      </div>
+      <nav class="lab-tabs" aria-label="Erkunden" id="orchestra-nav">
+        <a href="./sound-labs.html" id="orchestra-labs" data-copy="labs">Klanglabore</a>
+        <a href="./orchestra.html" id="orchestra-page-link" aria-current="page" data-copy="title">Orchesterbesetzungen</a>
+      </nav>
+    </header>
+    <div class="lab-intro">
+      <p class="lab-kicker" data-copy="kicker">PARTITUR · AUFFÜHRUNGSPRAXIS</p>
+      <h1 id="orchestra-title" tabindex="-1" data-copy="title">Orchesterbesetzungen</h1>
+      <p data-copy="intro">Vergleiche, welche Instrumente ein Werk verlangt, und erkunde überlieferte Besetzungszahlen.</p>
+    </div>
+    <div class="orchestra-workspace">
+      <section class="orchestra-index" aria-labelledby="orchestra-index-title">
+        <h2 id="orchestra-index-title" data-copy="works">Werke</h2>
+        <div class="orchestra-filters">
+          <label for="orchestra-search" data-copy="search">Werke suchen</label>
+          <input id="orchestra-search" type="search" autocomplete="off">
+          <label for="orchestra-sort" data-copy="sort">Sortieren nach</label>
+          <select id="orchestra-sort">
+            <option value="year" data-copy="year">Entstehungsjahr</option>
+            <option value="composer" data-copy="composer">Komponist:in</option>
+          </select>
+        </div>
+        <p id="orchestra-results" class="orchestra-count" role="status"></p>
+        <ol id="orchestra-works" class="orchestra-works"></ol>
+      </section>
+      <article class="orchestra-detail" aria-labelledby="orchestra-work-title">
+        <div class="orchestra-work-head">
+          <p class="lab-kicker" id="orchestra-work-meta"></p>
+          <h2 id="orchestra-work-title" tabindex="-1"></h2>
+          <a id="orchestra-score" class="orchestra-score" target="_blank" rel="noopener"></a>
+        </div>
+        <p id="orchestra-work-note" class="lab-note" hidden></p>
+        <div id="orchestra-performance" class="orchestra-performance" hidden>
+          <label for="orchestra-roster" data-copy="roster">Besetzung anzeigen</label>
+          <select id="orchestra-roster" aria-describedby="orchestra-roster-note"></select>
+          <p id="orchestra-roster-note" class="lab-note"></p>
+          <a id="orchestra-roster-source" target="_blank" rel="noopener" hidden></a>
+        </div>
+        <div id="orchestra-layout"></div>
+        <section class="orchestra-sources" aria-labelledby="orchestra-sources-title">
+          <h3 id="orchestra-sources-title" data-copy="sources">Quellen zu diesem Werk</h3>
+          <ul id="orchestra-source-links"></ul>
+        </section>
+      </article>
+    </div>
+    <p id="fullscreen-status" class="exercise-fullscreen-status" role="status" hidden></p>
+    <details class="orchestra-research">
+      <summary data-copy="research">Weiterführende Recherche</summary>
+      <p data-copy="researchNote">Die Angaben zu jedem Werk sind einzeln belegt. Diese Kataloge helfen bei der Suche nach weiteren Besetzungen.</p>
+      <ul id="orchestra-research-links"></ul>
+    </details>
+  </main>
+  <noscript><p class="noscript">Please enable JavaScript to use the orchestral forces explorer.</p></noscript>
+  <script type="module" src="./src/orchestra-app.js?v=1.14.0"></script>
+</body>
+</html>

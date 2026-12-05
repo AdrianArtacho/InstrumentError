@@ -4,7 +4,7 @@ import { mountEntryStaff } from './entry-staff.js?v=1.6.0';
 import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
 import { noteEntryCards } from './mastery-cards.js?v=1.8.0';
 import { loadState } from './session.js?v=1.3.0';
-import { createExerciseMenu } from './exercise-menu.js?v=1.11.0';
+import { createExerciseMenu } from './exercise-menu.js?v=1.14.0';
 import { createFullscreenControl, fullscreenOffered } from './fullscreen-control.js?v=1.9.1';
 
 const COPY = {
