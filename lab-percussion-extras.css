@@ -1,0 +1,32 @@
+.extras-lab .lab-controls > .lab-note { margin: 0 0 15px; }
+.extras-field-row { display: flex; align-items: baseline; justify-content: space-between; gap: .45rem; }
+.extras-field-row output { font-weight: 500; color: var(--teal); white-space: nowrap; }
+.extras-metrics { margin-block: 10px 12px; }
+.extras-metrics dt { font-size: .79rem; color: var(--muted); line-height: 1.3; }
+.extras-metrics dd { color: var(--teal); font-weight: 700; font-size: clamp(1.05rem, 3vw, 1.45rem); line-height: 1.4; }
+.extras-lab .extras-figure { margin: 0; }
+.extras-diagram-button, .extras-diagram {
+  display: block; width: 100%; padding: 0; border: 1px solid var(--lab-border);
+  border-radius: 8px; background: #f1f5ee; color: var(--ink);
+}
+.extras-diagram-button:hover { border-color: #91b29d; }
+.extras-diagram-button svg { display: block; width: 100%; height: auto; }
+.extras-bar-body { fill: #e0ebe0; stroke: #9fb3a1; stroke-width: 1.3; }
+.extras-axis { stroke: #8ea89a; stroke-width: 1.15; fill: none; }
+.extras-guide { stroke: #bacbc0; stroke-width: 1; stroke-dasharray: 4 5; }
+.extras-curve { fill: none; stroke: #166c5c; stroke-width: 2.7; stroke-linecap: round; }
+.extras-node { fill: #a45631; stroke: #fffef7; stroke-width: 1.4; }
+.extras-beat-fill { fill: #d7e9dd; }
+.extras-dimension { fill: none; stroke: #647d70; stroke-width: 1.15; }
+.extras-axis-label { font: 600 14px var(--sans); fill: #49675c; }
+.extras-formula { margin-top: 10px; font-size: .86rem; font-variant-numeric: tabular-nums; color: var(--teal); }
+.extras-mode-table { width: 100%; border-collapse: collapse; margin-top: 13px; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.extras-mode-table th, .extras-mode-table td { border-bottom: 1px solid var(--lab-border); padding: 5px 8px; text-align: right; }
+.extras-mode-table tr > :first-child { text-align: left; }
+.extras-mode-table thead th { color: var(--muted); font-weight: 600; }
+.extras-mode-table tbody [data-active="true"] { background: var(--lab-wash); color: var(--teal); }
+.extras-preset-compare { border-top: 1px solid var(--lab-border); padding-top: 10px; }
+@media (max-width: 460px) {
+  .extras-axis-label { font-size: 19px; }
+  .extras-metrics { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+}

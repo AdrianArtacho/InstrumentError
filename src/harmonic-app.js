@@ -5,7 +5,7 @@ import { mountHarmonicScore } from './harmonic-score.js?v=1.10.0';
 import { HARMONIC_INSTRUMENT_IDS, gradeHarmonicEntry, harmonicCards } from './harmonics.js?v=1.10.0';
 import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
 import { loadState } from './session.js?v=1.3.0';
-import { createExerciseMenu } from './exercise-menu.js?v=1.10.0';
+import { createExerciseMenu } from './exercise-menu.js?v=1.11.0';
 import { createFullscreenControl, fullscreenOffered } from './fullscreen-control.js?v=1.9.1';
 
 const COPY = {
@@ -30,7 +30,7 @@ const COPY = {
     showSubmitted: 'Antwort vergleichen', showSolution: 'Lösung zeigen',
     chooseAnswer: 'Antwort auswählen', accidentals: 'Vorzeichen', accidentalNames: ['Be', 'Auflösungszeichen', 'Kreuz'],
     noNote: 'Noch keine Note gesetzt', ottava: '8va · klingt eine Oktave höher als im System notiert',
-    source: 'Unterrichtsmaterial · Flageoletts auf Saiten',
+    source: 'Unterrichtsmaterial · Flageoletts auf Saiten', lab: 'Im Saitenlabor ausprobieren',
     error: 'Das Notenbild konnte nicht geladen werden. Bitte lade die Seite neu.',
     progress: ({ round, mastered, total }) => `Runde ${round} · ${mastered} / ${total} geschafft`,
   },
@@ -55,7 +55,7 @@ const COPY = {
     showSubmitted: 'Compare answer', showSolution: 'Show solution',
     chooseAnswer: 'Select an answer', accidentals: 'Accidentals', accidentalNames: ['Flat', 'Natural', 'Sharp'],
     noNote: 'No note placed yet', ottava: '8va · sounds one octave above the staff notation',
-    source: 'Teaching material · Harmonics on strings',
+    source: 'Teaching material · Harmonics on strings', lab: 'Try it in the string lab',
     error: 'The notation could not be loaded. Please reload the page.',
     progress: ({ round, mastered, total }) => `Round ${round} · ${mastered} / ${total} mastered`,
   },
@@ -107,6 +107,7 @@ function updateLinks() {
     else link.removeAttribute('aria-current');
   }
   $('harmonic-back').href = menu.href('spot');
+  $('harmonic-lab').href = menu.href('lab-strings');
 }
 
 function update() {
@@ -167,6 +168,7 @@ function update() {
   $('harmonic-toggle').hidden = !result || submitted?.key === question.expected.key;
   $('harmonic-toggle').textContent = showSolution ? t.showSubmitted : t.showSolution;
   $('harmonic-source').hidden = !result;
+  $('harmonic-lab').hidden = !result;
   const feedback = $('harmonic-feedback');
   feedback.closest('.entry-footer').dataset.result = result ?? '';
   if (!result) {

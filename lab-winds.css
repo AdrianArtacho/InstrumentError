@@ -1,0 +1,97 @@
+.wind-figure { margin: .25rem 0 0; }
+.wind-cutaway {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(160deg, #fcfaf4, #eff4ef);
+}
+.wind-cutaway :is(.wind-branch, .wind-bore-shadow, .wind-bore-active, .wind-flow-route, .wind-direction, .wind-valve-guides, .wind-piston-rod, .wind-bell-rim) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wind-mouth, .wind-bell, .wind-valve-case, .wind-piston-cap {
+  fill: url(#wind-shell);
+  stroke: #8c7657;
+  stroke-width: 1.5;
+}
+.wind-bell-rim { stroke: #8c7657; stroke-width: 5; }
+.wind-valve-case { fill-opacity: .60; }
+.wind-valve-cutaway { fill: #fffdfa; fill-opacity: .72; stroke: #ddd5c5; stroke-width: 1.5; }
+.wind-valve-guides { stroke: #b7ad9c; stroke-dasharray: 4 5; }
+.wind-piston-rod { stroke: #806b4e; stroke-width: 5; }
+.wind-piston { transition: transform 170ms ease-out; }
+.wind-valve.wind-pressed .wind-piston { transform: translateY(17px); }
+.wind-valve.wind-pressed .wind-piston-cap { fill: #c9e6d9; stroke: #20685b; }
+.wind-piston-number {
+  fill: #183f3b;
+  text-anchor: middle;
+  font: 800 17px var(--sans, system-ui, sans-serif);
+  pointer-events: none;
+}
+.wind-valve-hit { cursor: pointer; }
+.wind-bore-shadow { stroke: #b1bdb6; stroke-width: 13; }
+.wind-branch { stroke: #bbcac1; stroke-width: 11; }
+.wind-valve-routes:not(.wind-pressed) .wind-branch-bypass,
+.wind-valve-routes.wind-pressed .wind-branch-loop { stroke: #abcabd; }
+.wind-bore-active, .wind-flow-route { stroke: #08786a; stroke-width: 5; }
+.wind-direction { stroke: #08786a; stroke-width: 2; }
+.wind-ends { fill: #526661; font: 700 17px var(--sans, system-ui, sans-serif); }
+.wind-sounding .wind-flow-route {
+  animation: wind-stream .65s linear infinite;
+  stroke: #23a889;
+  stroke-dasharray: 15 7;
+}
+@keyframes wind-stream {
+  from { stroke-dashoffset: 22; }
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wind-piston { transition: none; }
+  .wind-sounding .wind-flow-route { animation: none; stroke-dasharray: none; }
+}
+
+.wind-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-top: .55rem;
+  color: #536661;
+  font-size: .82rem;
+}
+.wind-legend span { display: inline-flex; gap: .4rem; align-items: center; }
+.wind-legend i { width: 1.35rem; height: 4px; background: #08786a; border-radius: 3px; }
+.wind-legend span:last-child i { background: #a7b8ae; }
+.wind-route-status { margin-top: .8rem; color: #174e45; font-weight: 650; }
+.wind-metrics { margin: 1rem 0; }
+.wind-metrics .wind-meta { margin: .22rem 0 0; color: #536661; font-size: .8rem; font-weight: 400; }
+.wind-valve-buttons { display: grid; gap: .45rem; }
+.wind-valve-buttons button {
+  display: flex;
+  gap: .55rem;
+  align-items: center;
+  text-align: left;
+  min-height: 43px;
+  padding: .5rem .65rem;
+}
+.wind-valve-buttons b {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  flex: 0 0 auto;
+  border-radius: 100%;
+  background: #ecece0;
+  color: #183f3b;
+}
+.wind-valve-buttons button[aria-pressed="true"] { border-color: #3a8b79; background: #e2f1e9; }
+.wind-valve-buttons button[aria-pressed="true"] b { background: #176f61; color: #fff; }
+.wind-explanation { margin-top: .8rem; }
+.wind-source { margin-top: .55rem; }
+@media (max-width: 500px) {
+  .wind-valve-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+  .wind-valve-buttons button { flex-direction: column; justify-content: center; gap: .3rem; padding-inline: .25rem; text-align: center; font-size: .72rem; }
+  .wind-ends { font-size: 22px; }
+}

@@ -1,0 +1,69 @@
+.membrane-setup { color: var(--muted); line-height: 1.5; margin: 7px 0 18px; }
+.membrane-field-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.membrane-field-row label { font-weight: 700; }
+.membrane-field-row output { color: var(--teal); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lab-controls .membrane-tension-row input[type="number"] { width: clamp(73px, 42%, 118px); margin-block: 0; }
+.membrane-parameters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.membrane-parameters > div { display: grid; align-content: end; }
+.membrane-parameters label { font-size: .82rem; }
+.membrane-lab input[type="range"] { width: 100%; margin: 8px 0 0; accent-color: var(--teal); }
+.membrane-axis { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; color: var(--muted); font-size: .79rem; }
+.membrane-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0 0; }
+.membrane-presets button { min-height: 38px; }
+.membrane-setting-note { margin-top: 6px; line-height: 1.4; }
+.membrane-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 11px; }
+.membrane-metrics > div { background: #edf2e8; border-color: var(--line); }
+.membrane-metrics span { display: block; color: var(--muted); font-size: .82rem; }
+.membrane-metrics strong { display: block; font-size: clamp(1.05rem, 2vw, 1.35rem); }
+.membrane-workbench { display: grid; grid-template-columns: minmax(146px, 1fr) minmax(180px, 1fr); align-items: center; gap: 17px; }
+.membrane-figure { margin: 0; min-width: 0; }
+.lab-stage .membrane-shape { display: block; width: min(100%, 290px); height: auto; margin: 0 auto; cursor: crosshair; }
+.membrane-caption { max-width: 32ch; margin: 0 auto; color: var(--muted); font-size: .78rem; line-height: 1.45; }
+.membrane-rim { fill: #e6e2d7; stroke: #8c938b; stroke-width: 1.4; }
+.membrane-edge { fill: none; stroke: #54736b; stroke-width: 1.6; }
+.membrane-positive { fill: #b6d6c9; }
+.membrane-negative { fill: #efcaa9; }
+.membrane-bolt { fill: #f9f8ef; stroke: #78827a; stroke-width: .8; }
+.membrane-nodal { fill: none; stroke: #38564f; stroke-width: 1.3; stroke-dasharray: 4 3; }
+.membrane-radius { fill: none; stroke: #6a5940; stroke-width: .9; stroke-dasharray: 2 3; pointer-events: none; }
+.membrane-strike { fill: #8a431e; stroke: #fffef9; stroke-width: 2; pointer-events: none; }
+.membrane-pulse { fill: none; stroke: #9c4a26; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; pointer-events: none; }
+.membrane-pulse.is-struck { animation: membrane-ring 590ms ease-out; }
+@keyframes membrane-ring {
+  from { opacity: .8; transform: scale(.4); }
+  to { opacity: 0; transform: scale(2.4); }
+}
+.membrane-spectrum-label { color: var(--muted); font-size: .8rem; margin-bottom: 7px; line-height: 1.35; }
+.membrane-mode-list { display: grid; gap: 4px; }
+.membrane-mode {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(22px, 1fr) minmax(4.5rem, auto);
+  gap: 7px;
+  min-height: 37px;
+  align-items: center;
+  text-align: left;
+  border: 1px solid var(--line);
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #fffef7;
+  color: var(--ink);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+.membrane-mode[aria-pressed="true"], .membrane-mode:hover { background: #e8efe7; border-color: #9eb9a8; }
+.membrane-mode-name { font-weight: 700; }
+.membrane-mode-hz { text-align: right; white-space: nowrap; }
+.membrane-mode-meter { display: block; height: 7px; border-radius: 4px; overflow: hidden; background: #dce5dc; }
+.membrane-mode-meter i { display: block; height: 100%; border-radius: inherit; background: #4a8173; }
+.membrane-formula { padding: 6px 9px; display: inline-block; border-radius: 6px; background: #edf2e8; font-variant-numeric: tabular-nums; }
+.membrane-note { margin-top: 16px; }
+.membrane-sources { color: var(--muted); font-size: .78rem; line-height: 1.45; margin-top: 9px; }
+.membrane-audio-status { font-size: .8rem; margin-top: 8px; color: var(--warm); }
+@media (max-width: 520px) {
+  .membrane-workbench { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .membrane-shape { max-width: 232px; }
+  .membrane-caption { max-width: 100%; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .membrane-pulse.is-struck { animation: none; opacity: .62; }
+}

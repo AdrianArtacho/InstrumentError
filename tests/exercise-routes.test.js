@@ -16,6 +16,10 @@ test('all exercise URLs stay on the repository subpath and select their mode', (
     ['sounding-to-written', 'note-entry.html', { direction: 'sounding-to-written' }],
     ['harmonics-judge', 'harmonics.html', { mode: 'judge' }],
     ['harmonics-set', 'harmonics.html', { mode: 'set' }],
+    ['sound-labs', 'sound-labs.html', {}],
+    ['lab-strings', 'sound-labs.html', { lab: 'strings' }],
+    ['lab-winds', 'sound-labs.html', { lab: 'winds' }],
+    ['lab-percussion', 'sound-labs.html', { lab: 'percussion' }],
   ];
   for (const [target, file, params] of expected) {
     const url = follow(target, root + 'note-entry.html?irrelevant=no#score', 'written-to-sounding', { language: 'en' });
@@ -104,5 +108,23 @@ test('harmonics mode switches preserve instrument filters, fullscreen and the or
   assert.equal(enter.searchParams.get('preview'), '1');
   assert.equal(enter.searchParams.get('lang'), 'de');
   const back = follow('spot', enter, 'harmonics-set');
+  assert.deepEqual(readExerciseLink(back.searchParams), readExerciseLink(new URL(source).searchParams));
+});
+
+test('switching sound labs carries exercise context without leaking lab selection to a quiz', () => {
+  const source = root + '?instruments=clarinet-bb&errors=transposition&fullscreen=1&preview=1';
+  const overview = follow('sound-labs', source, 'spot', { language: 'en', instrumentIds: ['viola'] });
+  const strings = follow('lab-strings', overview, 'sound-labs');
+  const winds = follow('lab-winds', strings, 'lab-strings');
+  const percussion = follow('lab-percussion', winds, 'lab-winds');
+  assert.equal(percussion.searchParams.get('lab'), 'percussion');
+  assert.equal(percussion.searchParams.get('instruments'), 'viola');
+  assert.equal(percussion.searchParams.get('fullscreen'), '1');
+  assert.equal(percussion.searchParams.get('preview'), '1');
+  assert.equal(percussion.searchParams.get('lang'), 'en');
+  assert.equal(follow('sound-labs', percussion, 'lab-percussion').searchParams.has('lab'), false);
+
+  const back = follow('spot', percussion, 'lab-percussion');
+  assert.equal(back.searchParams.has('lab'), false);
   assert.deepEqual(readExerciseLink(back.searchParams), readExerciseLink(new URL(source).searchParams));
 });

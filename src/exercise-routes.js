@@ -9,6 +9,10 @@ const ROUTES = {
   'sounding-to-written': ['note-entry.html', { direction: 'sounding-to-written' }],
   'harmonics-judge': ['harmonics.html', { mode: 'judge' }],
   'harmonics-set': ['harmonics.html', { mode: 'set' }],
+  'sound-labs': ['sound-labs.html'],
+  'lab-strings': ['sound-labs.html', { lab: 'strings' }],
+  'lab-winds': ['sound-labs.html', { lab: 'winds' }],
+  'lab-percussion': ['sound-labs.html', { lab: 'percussion' }],
 };
 
 function copyFields(from, to, fields) {

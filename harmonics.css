@@ -32,6 +32,7 @@
 .harmonic-partial strong { font: 700 1.6em/1.1 var(--serif); }
 .harmonic-ottava { color: var(--muted); font-size: .8rem; margin-top: 5px; }
 .harmonic-source { display: inline-block; font-size: .8rem; margin-top: 4px; }
+.harmonic-source + .harmonic-source { margin-inline-start: .8em; }
 @media (max-width: 560px) {
   .harmonic-main .entry-given-score { min-height: clamp(110px, 20dvh, 175px); }
   .harmonic-foot { min-height: 33px; }

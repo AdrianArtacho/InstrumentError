@@ -4,6 +4,8 @@ A browser quiz for learning instrument ranges and spotting errors in conventiona
 
 **[Open the quiz →](https://adrianartacho.github.io/InstrumentError/)**
 
+**[Explore the sound labs →](https://adrianartacho.github.io/InstrumentError/sound-labs.html)**
+
 - 23 instrument models: strings, orchestral woodwinds, brass, and four mallet-percussion models.
 - Five independently selectable rules: written range, transposition, a chord for one ordinary wind player, an attack accent on a tied continuation, and conflicting ordinary arco/pizzicato instructions.
 - Use **Written / Sounding** above the staff to switch between the instrument’s written notation and the concert-pitch view. Transposition exercises keep the written view until Resolve to avoid revealing the answer.
@@ -40,6 +42,17 @@ Use **Vollbild / Fullscreen** in the header of any drill to enter or leave fulls
 The round counter shows how many questions you’ve mastered. A correct answer takes that question out of the round. Missed questions stay in the set and come back in random order, with other questions in between when possible. Once every question is right, **New round** refills the set and starts the counter again. Progress stays in this browser when you reload or return later.
 
 The drills track rounds independently. The selected instruments, written versus sounding range, and each direction of note entry all have their own progress. **Spot errors** draws ten examples across the selected error types for each set. A boundary round has one question per instrument; a range judgment round has one correct and one incorrect diagram per instrument. Interval practice has one question per instrument, and note entry has three per instrument in each direction.
+
+## Explore sound production
+
+Open **Übungen → Klanglabore** from a drill, or share a link to a specific experiment:
+
+- [Saitenlabor](https://adrianartacho.github.io/InstrumentError/sound-labs.html?lab=strings): change the vibrating length and the touch position; click the string or use the play buttons to compare a pluck with and without the light touch. Adapted from the [Flageoletts auf Saiten teaching unit](https://github.com/AdrianArtacho/a09/tree/main/sandbox/flageoletts-saiten).
+- [Ventillabor](https://adrianartacho.github.io/InstrumentError/sound-labs.html?lab=winds): switch the three trumpet valves, trace the active tubes, and compare the pitch with its equal-tempered target. Adapted from the [Blasinstrumente und Mikrotöne teaching unit](https://github.com/AdrianArtacho/a09/tree/main/sandbox/blasinstrumente-mikrotoene).
+- [Schlaglabor: Membrane](https://adrianartacho.github.io/InstrumentError/sound-labs.html?lab=percussion): change tension, diameter and mass per area, or choose a microtonal tension preset. Move the strike and change damping to compare modes and decay.
+- [Schlaglabor: Bar](https://adrianartacho.github.io/InstrumentError/sound-labs.html?lab=percussion&experiment=bar) and [Beats](https://adrianartacho.github.io/InstrumentError/sound-labs.html?lab=percussion&experiment=beats): listen to bending modes as bar geometry changes, or hear two frequencies together and compare their interval in cents with the beat rate in hertz. All three percussion experiments are adapted from the [Schlaginstrumente teaching unit](https://github.com/AdrianArtacho/a09/tree/main/sandbox/schlaginstrumente-mikrotoene).
+
+The diagrams and sounds illustrate simplified models. The audio is synthesized locally, starts on a click or other explicit play action, and stops when you leave the lab.
 
 ## Enter the transposed note
 

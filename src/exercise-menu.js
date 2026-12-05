@@ -1,16 +1,18 @@
-import { exerciseUrl } from './exercise-routes.js?v=1.10.0';
+import { exerciseUrl } from './exercise-routes.js?v=1.11.0';
 
 const GROUPS = [
   ['notation', ['spot']],
   ['range', ['range-judge', 'range-set']],
   ['transposition', ['interval', 'written-to-sounding', 'sounding-to-written']],
   ['harmonics', ['harmonics-judge', 'harmonics-set']],
+  ['explore', ['sound-labs']],
 ];
+const LAB_VIEWS = new Set(['lab-strings', 'lab-winds', 'lab-percussion']);
 
 const COPY = {
   de: {
     button: 'Übungen', title: 'Übung wechseln', close: 'Schließen', current: 'Aktuell',
-    notation: 'Notation', range: 'Tonumfang', transposition: 'Transposition', harmonics: 'Flageoletts',
+    notation: 'Notation', range: 'Tonumfang', transposition: 'Transposition', harmonics: 'Flageoletts', explore: 'Erkunden',
     items: {
       spot: ['Fehler erkennen', 'Entscheide, ob die Stimme korrekt notiert ist.'],
       'range-judge': ['Tonumfang beurteilen', 'Prüfe, ob beide Grenzen stimmen.'],
@@ -20,11 +22,12 @@ const COPY = {
       'sounding-to-written': ['Klingend → Notiert', 'Setze die notierte Note zum klingenden Ton.'],
       'harmonics-judge': ['Klangton prüfen', 'Passt der Klangton zum Flageolettgriff?'],
       'harmonics-set': ['Klangton setzen', 'Notiere den klingenden Teilton zum Griff.'],
+      'sound-labs': ['Klanglabore', 'Zupfe eine Saite, schalte Ventile und stimme ein Trommelfell.'],
     },
   },
   en: {
     button: 'Exercises', title: 'Switch exercise', close: 'Close', current: 'Current',
-    notation: 'Notation', range: 'Instrument range', transposition: 'Transposition', harmonics: 'Harmonics',
+    notation: 'Notation', range: 'Instrument range', transposition: 'Transposition', harmonics: 'Harmonics', explore: 'Explore',
     items: {
       spot: ['Spot errors', 'Decide whether the part is written correctly.'],
       'range-judge': ['Judge the range', 'Check whether both boundaries are right.'],
@@ -34,6 +37,7 @@ const COPY = {
       'sounding-to-written': ['Sounding → Written', 'Enter the written note for a sounding pitch.'],
       'harmonics-judge': ['Judge the sounding pitch', 'Does the sounding pitch match the harmonic fingering?'],
       'harmonics-set': ['Enter the sounding pitch', 'Notate the partial that sounds from the fingering.'],
+      'sound-labs': ['Sound labs', 'Pluck a string, switch valves and tune a drumhead.'],
     },
   },
 };
@@ -99,7 +103,7 @@ export function createExerciseMenu({ trigger, current, url = location.href }) {
       copy.append(name, description);
       link.append(copy);
       let flag;
-      if (id === current) {
+      if (id === current || (id === 'sound-labs' && LAB_VIEWS.has(current))) {
         link.setAttribute('aria-current', 'page');
         flag = node('span', 'exercise-menu-current');
         flag.setAttribute('aria-hidden', 'true');
