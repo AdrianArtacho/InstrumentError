@@ -52,6 +52,12 @@ The two staff drills ask for the sounding note from the written note, or the wri
 
 The expected answer preserves the spelled interval and its octave. For example, written C4 for a B♭ clarinet sounds as B♭3: A♯3 has the right sound but spells the interval differently, and B♭4 is in the wrong octave. Practice feedback distinguishes these cases. The drills run independently of the correct/incorrect rule.
 
+## Whole-range practice
+
+The range diagram represents the full reference span of the named model. **Judge the range** asks whether the proposed low and high notes both match that span. Incorrect proposals shift one or both boundaries by a small interval. **Set the boundaries** asks the student to place both endpoints. These drills use the same reference values as `written-range`, which instead asks whether a **particular** score note is playable within the span.
+
+Written view uses the model's written MIDI range. Sounding view applies the model's signed written-to-sounding offset to both endpoints, including octave transpositions, and keeps the model's default clef. For example, double bass retains bass clef, while the written E2–G5 of the four-string model becomes E1–G4 in sounding view.
+
 ## Sources
 
 Primary reference pages, checked 17 November 2026. The factual range/notation data are paraphrased; the exact practice-window choices and quiz rule applications are editorial decisions for this app.

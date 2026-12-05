@@ -42,6 +42,7 @@
         <span id="pitch-view-hint" class="pitch-view-hint" data-i18n="viewAfterResolve" hidden>Klingend nach dem Auflösen</span>
         <a id="entry-current-link" class="pitch-view-hint" href="./note-entry.html" data-i18n="entryPractice" hidden>Note eingeben ↗</a>
         <a id="interval-current-link" class="pitch-view-hint" href="./interval-practice.html" data-i18n="entryInterval" hidden>Intervall wählen</a>
+        <a id="range-current-link" class="pitch-view-hint" href="./range-practice.html" data-i18n="rangePractice" hidden>Tonumfang üben</a>
       </div>
       <div class="score-display">
         <div id="score" class="score" aria-busy="true"><p class="loading-message" data-i18n="loading">Noten werden gesetzt …</p></div>
@@ -87,6 +88,11 @@
           <p class="selection-status" id="selection-status" aria-live="polite"></p>
           <div class="sidebar-tip"><span class="tip-mark" aria-hidden="true">i</span><p data-i18n="scopeShort">Gewöhnliche Spielweise und Standardnotation. Pro Aufgabe höchstens ein Fehler.</p><button class="inline-link" id="help-button" data-i18n="howItWorks">So funktioniert’s ↗</button></div>
         </div>
+    <section class="entry-mode-links" aria-labelledby="range-mode-heading">
+      <h3 id="range-mode-heading" data-i18n="rangePracticeTitle">Tonumfangstraining</h3>
+      <a id="range-judge-link" href="./range-practice.html?mode=judge" data-i18n="rangeJudge">Tonumfang beurteilen</a>
+      <a id="range-set-link" href="./range-practice.html?mode=set" data-i18n="rangeSet">Grenztöne setzen</a>
+    </section>
     <section class="entry-mode-links" aria-labelledby="entry-mode-heading">
       <h3 id="entry-mode-heading" data-i18n="entryPracticeTitle">Transpositionsübungen</h3>
       <a id="entry-forward-link" href="./note-entry.html?direction=written-to-sounding" data-i18n="entryForward">Notiert → Klingend</a>
@@ -110,6 +116,6 @@
 <dialog id="new-session-dialog" class="app-dialog small-dialog"><div class="dialog-heading"><h2 data-i18n="newSessionQuestion">Neue Sitzung beginnen?</h2><button class="dialog-close icon-button" aria-label="Schließen">×</button></div><p data-i18n="newSessionHint">Die aktuelle Sitzung bleibt im Gesamtfortschritt erhalten. Punkte und Serie dieser Sitzung starten bei null.</p><div class="dialog-actions"><button class="secondary-button dialog-close" data-i18n="cancel">Abbrechen</button><button id="confirm-new-session" class="primary-button" data-i18n="startSession">Neue Sitzung starten</button></div></dialog>
   <noscript><p class="noscript">Please enable JavaScript to use InstrumentError.</p></noscript>
   <script src="./vendor/vexflow.js"></script>
-  <script type="module" src="./src/app.js?v=1.6.0"></script>
+  <script type="module" src="./src/app.js?v=1.7.0"></script>
 </body>
 </html>

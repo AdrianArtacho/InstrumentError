@@ -1,6 +1,7 @@
 export const TEXT = {
  de: {
   entryPractice:'Note eingeben ↗', entryPracticeTitle:'Transpositionsübungen', entryForward:'Notiert → Klingend', entryReverse:'Klingend → Notiert', entryInterval:'Intervall wählen',
+  rangePractice:'Tonumfang üben', rangePracticeTitle:'Tonumfangstraining', rangeJudge:'Tonumfang beurteilen', rangeSet:'Grenztöne setzen',
   viewLabel:'Tonhöhenansicht', viewWritten:'Notiert', viewSounding:'Klingend', viewAfterResolve:'Klingend nach dem Auflösen',
   soundingPitch:'KLINGENDE TONHÖHEN', soundingCorrected:'KLINGENDE TONHÖHEN · KORRIGIERT', writtenCorrected:'NOTIERTE TONHÖHEN · KORRIGIERT',
 
@@ -10,6 +11,7 @@ export const TEXT = {
  },
  en: {
   entryPractice:'Enter a note ↗', entryPracticeTitle:'Transposition practice', entryForward:'Written → Sounding', entryReverse:'Sounding → Written', entryInterval:'Choose the interval',
+  rangePractice:'Practise ranges', rangePracticeTitle:'Range practice', rangeJudge:'Judge the range', rangeSet:'Set the boundaries',
   viewLabel:'Pitch view', viewWritten:'Written', viewSounding:'Sounding', viewAfterResolve:'Sounding view after Resolve',
   soundingPitch:'SOUNDING PITCHES', soundingCorrected:'SOUNDING PITCHES · CORRECTED', writtenCorrected:'WRITTEN PITCHES · CORRECTED',
 

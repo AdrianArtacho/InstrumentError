@@ -5,7 +5,7 @@ import { FAMILIES, INSTRUMENTS, getInstrument, noteName } from './instruments.js
 import { RULES, getRule, generateQuestion, getEligibleInstruments, validateQuestion } from './engine.js?v=1.3.0';
 import { loadState, defaultState, saveState, selectAnswer, resolveAnswer, setQuestion, newSession, aggregateStats } from './session.js?v=1.3.0';
 import { renderScore } from './notation.js?v=1.4.1';
-import { TEXT } from './i18n.js?v=1.6.0';
+import { TEXT } from './i18n.js?v=1.7.0';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -71,13 +71,21 @@ function translatePage() {
   document.querySelectorAll('.icon-button.dialog-close').forEach(el => el.setAttribute('aria-label', t('close')));
   updateStorageNotice();
 }
-function entryPracticeUrl(direction, instrumentIds) {
-  const url = new URL(direction ? './note-entry.html' : './interval-practice.html', location.href);
-  if (direction) url.searchParams.set('direction', direction);
+function practiceUrl(path, instrumentIds, options = {}) {
+  const url = new URL(path, location.href);
+  for (const [key, value] of Object.entries(options)) url.searchParams.set(key, value);
   url.searchParams.set('lang', lang());
   if (instrumentIds.length) url.searchParams.set('instruments', instrumentIds.join(','));
   if (params.has('errors')) url.searchParams.set('errors', state.config.ruleIds.join(','));
   return url.href;
+}
+function entryPracticeUrl(direction, instrumentIds) {
+  return direction
+    ? practiceUrl('./note-entry.html', instrumentIds, { direction })
+    : practiceUrl('./interval-practice.html', instrumentIds);
+}
+function rangePracticeUrl(mode, instrumentIds) {
+  return practiceUrl('./range-practice.html', instrumentIds, { mode });
 }
 function renderFilters() {
   const active=document.activeElement;
@@ -121,6 +129,8 @@ function renderFilters() {
   $('entry-forward-link').href = entryPracticeUrl('written-to-sounding', draft.instrumentIds);
   $('entry-reverse-link').href = entryPracticeUrl('sounding-to-written', draft.instrumentIds);
   $('entry-interval-link').href = entryPracticeUrl(null, draft.instrumentIds);
+  $('range-judge-link').href = rangePracticeUrl('judge', draft.instrumentIds);
+  $('range-set-link').href = rangePracticeUrl('set', draft.instrumentIds);
   $('selected-count').textContent=draft.instrumentIds.length;
   const eligible=getEligibleInstruments(draft);
   $('filter-note').textContent=eligible.length?`${eligible.length} ${t('validSelection')}${eligible.length<draft.instrumentIds.length?' '+t('noApplicable'):''}`:t('noSelection');
@@ -208,6 +218,8 @@ async function drawQuestion() {
   $('entry-current-link').href = entryPracticeUrl('written-to-sounding', state.config.instrumentIds);
   $('interval-current-link').hidden = $('entry-current-link').hidden;
   $('interval-current-link').href = entryPracticeUrl(null, state.config.instrumentIds);
+  $('range-current-link').hidden = !isRangeQuestion(question);
+  $('range-current-link').href = rangePracticeUrl('judge', state.config.instrumentIds);
   $('score').setAttribute('aria-busy','true');
   const concert = updateConcertPitch(question,phase);
   updateAnswerControls();
@@ -227,6 +239,9 @@ async function drawQuestion() {
     $('score').setAttribute('aria-busy','false');busy=true;
   }
   updateAnswerControls();
+}
+function isRangeQuestion(question) {
+  return question.scenario === 'written-range' || question.ruleId === 'written-range';
 }
 function updateAnswerControls() {
   const current=state.active.current;const resolved=current?.phase==='resolved';
@@ -266,7 +281,7 @@ function renderFeedback() {
   $('range-reference').textContent=`${t('rangeModel')}: ${t('rangeWritten')} ${noteName(low,lang())}–${noteName(high,lang())}; ${t('rangeSounding')} ${noteName(low+instrument.transpose,lang())}–${noteName(high+instrument.transpose,lang())}. ${instrument.rangeNotes[lang()]}`;
   const links=$('source-links');links.replaceChildren();
   if(instrument.source?.url){const link=element('a','',`${instrument.source.title} ↗`);link.href=instrument.source.url;link.target='_blank';link.rel='noopener';links.append(link);}
-  if (question.scenario === 'written-range' || question.ruleId === 'written-range') {
+  if (isRangeQuestion(question)) {
     const label = lang() === 'de' ? 'Tonumfangstabellen von Adrián Artacho (MUK Drive) ↗' : 'Instrument range charts by Adrián Artacho (MUK Drive) ↗';
     const chartLink = element('a', '', label);
     chartLink.href = 'https://mukuni-my.sharepoint.com/:f:/g/personal/a_artacho_muk_ac_at/IgBVvBVP6pwGQ7s0uGhQiRvqAb90Msb3DzYXnXqyjsv2p8c?e=pzRmT0';
