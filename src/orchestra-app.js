@@ -112,7 +112,7 @@ function renderIndex() {
     if (item.id === work.id) link.setAttribute('aria-current', 'true');
     const year = document.createElement('span');
     year.className = 'orchestra-item-year';
-    year.textContent = item.period ?? item.year;
+    year.textContent = item.year;
     const details = document.createElement('span');
     const name = document.createElement('strong');
     const composer = document.createElement('small');

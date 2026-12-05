@@ -43,7 +43,7 @@
 
 .orchestra-plan-stage-lines path:last-child { stroke-dasharray: 4 5; opacity: .45; }
 .orchestra-plan-sections { display: grid; justify-items: center; gap: .54rem; position: relative; }
-.orchestra-plan-zone { max-width: 100%; }
+.orchestra-plan-zone { width: 100%; min-width: 0; }
 
 .orchestra-plan-zone--percussion {
   --tile-wash: #f7e7d4;
