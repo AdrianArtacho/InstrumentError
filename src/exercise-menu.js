@@ -1,15 +1,16 @@
-import { exerciseUrl } from './exercise-routes.js?v=1.9.1';
+import { exerciseUrl } from './exercise-routes.js?v=1.10.0';
 
 const GROUPS = [
   ['notation', ['spot']],
   ['range', ['range-judge', 'range-set']],
   ['transposition', ['interval', 'written-to-sounding', 'sounding-to-written']],
+  ['harmonics', ['harmonics-judge', 'harmonics-set']],
 ];
 
 const COPY = {
   de: {
     button: 'Übungen', title: 'Übung wechseln', close: 'Schließen', current: 'Aktuell',
-    notation: 'Notation', range: 'Tonumfang', transposition: 'Transposition',
+    notation: 'Notation', range: 'Tonumfang', transposition: 'Transposition', harmonics: 'Flageoletts',
     items: {
       spot: ['Fehler erkennen', 'Entscheide, ob die Stimme korrekt notiert ist.'],
       'range-judge': ['Tonumfang beurteilen', 'Prüfe, ob beide Grenzen stimmen.'],
@@ -17,11 +18,13 @@ const COPY = {
       interval: ['Intervall wählen', 'Wähle das Transpositionsintervall.'],
       'written-to-sounding': ['Notiert → Klingend', 'Setze den klingenden Ton zur notierten Note.'],
       'sounding-to-written': ['Klingend → Notiert', 'Setze die notierte Note zum klingenden Ton.'],
+      'harmonics-judge': ['Klangton prüfen', 'Passt der Klangton zum Flageolettgriff?'],
+      'harmonics-set': ['Klangton setzen', 'Notiere den klingenden Teilton zum Griff.'],
     },
   },
   en: {
     button: 'Exercises', title: 'Switch exercise', close: 'Close', current: 'Current',
-    notation: 'Notation', range: 'Instrument range', transposition: 'Transposition',
+    notation: 'Notation', range: 'Instrument range', transposition: 'Transposition', harmonics: 'Harmonics',
     items: {
       spot: ['Spot errors', 'Decide whether the part is written correctly.'],
       'range-judge': ['Judge the range', 'Check whether both boundaries are right.'],
@@ -29,6 +32,8 @@ const COPY = {
       interval: ['Choose the interval', 'Identify the instrument’s transposition interval.'],
       'written-to-sounding': ['Written → Sounding', 'Enter the sounding pitch for a written note.'],
       'sounding-to-written': ['Sounding → Written', 'Enter the written note for a sounding pitch.'],
+      'harmonics-judge': ['Judge the sounding pitch', 'Does the sounding pitch match the harmonic fingering?'],
+      'harmonics-set': ['Enter the sounding pitch', 'Notate the partial that sounds from the fingering.'],
     },
   },
 };

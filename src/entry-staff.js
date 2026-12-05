@@ -82,6 +82,16 @@ export async function mountEntryStaff(container, options) {
   svg.removeAttribute('width');
   svg.removeAttribute('height');
   Object.assign(svg.style, { width: '100%', height: '100%', display: 'block' });
+  if (options.ottava) {
+    const marking = svgElement('g', { fill: NOTE_COLORS.normal, 'pointer-events': 'none' });
+    const text = svgElement('text', { x: NOTE_X - 37, y: 17, 'font-size': 14, 'font-family': 'Georgia, serif', 'font-style': 'italic' });
+    text.textContent = '8va';
+    marking.append(text, svgElement('path', {
+      d: `M${NOTE_X - 11} 13 H${NOTE_X + 40} V19`, fill: 'none', stroke: NOTE_COLORS.normal,
+      'stroke-width': 1, 'stroke-dasharray': '4 3',
+    }));
+    svg.append(marking);
+  }
   const ghost = svgElement('g', { opacity: '0.37', 'pointer-events': 'none' });
   const note = svgElement('g', { 'pointer-events': 'none' });
   svg.append(ghost, note);

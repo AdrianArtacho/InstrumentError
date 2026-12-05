@@ -33,7 +33,7 @@ Browser storage is device/browser specific; clearing site data removes saved pro
 
 ## Practice rounds
 
-Open **Übungen / Exercises** from any drill to switch between Spot errors, range practice and transposition practice. Instrument filters travel with you, and each drill keeps its own round progress.
+Open **Übungen / Exercises** from any drill to switch between Spot errors, range practice, transposition practice and harmonics. Instrument filters travel with you, and each drill keeps its own round progress.
 
 Use **Vollbild / Fullscreen** in the header of any drill to enter or leave fullscreen. You can still open the exercise menu in fullscreen. If navigation exits fullscreen, click the button again on the next page.
 
@@ -62,6 +62,12 @@ After checking a boundary entry, your range stays on the left and the reference 
 **Written** is the default. **Sounding** uses concert pitches while keeping the instrument's usual clef. For example, the model's B♭ trumpet range is written F♯3–C6 and sounds E3–B♭5, both shown in treble clef. The limits are teaching references for each named model.
 
 For a shareable link, use `mode=judge` or `mode=set`, `pitch=written` or `pitch=sounding`, and the usual `instruments` filter. For example, [set the sounding ranges of the woodwinds](https://adrianartacho.github.io/InstrumentError/range-practice.html?mode=set&pitch=sounding&instruments=woodwinds).
+
+## Practise artificial harmonics
+
+Under **Flageoletts / Harmonics**, [judge the sounding pitch](https://adrianartacho.github.io/InstrumentError/harmonics.html?mode=judge) or [enter it yourself](https://adrianartacho.github.io/InstrumentError/harmonics.html?mode=set). Read the black notehead as the stopped note and the diamond as the lightly touched point on that same string. In note entry, use ↑/↓ to move the note and ←/→ to choose the accidental. The solution shows the sounding pitch and the partial number. Use the `instruments` filter to practise with specific bowed strings.
+
+The drills follow the notation and acoustic model in Adrián Artacho’s [Flageoletts auf Saiten: Ort, Griff und Klang](https://github.com/AdrianArtacho/a09/tree/main/sandbox/flageoletts-saiten). Pitches are shown approximately in standard notation; the exercises do not prescribe exact finger positions or guarantee the response of a particular instrument.
 
 ## Share a practice selection
 
@@ -93,6 +99,7 @@ The test command uses Node's built-in runner and has no package dependencies. Te
 - `src/instruments.js`: named instrument models and written pitch ranges.
 - `src/engine.js`: rule registry, generators, independent detectors and explanations.
 - `src/notation.js`: responsive SVG engraving with locally vendored VexFlow.
+- `src/harmonics.js`: artificial harmonic exercises for bowed strings.
 - `src/session.js`: versioned, validated local persistence and scoring.
 - `src/mastery-deck.js` / `src/mastery-cards.js`: local mastery progress and finite practice sets.
 - `src/app.js` / `src/i18n.js`: interface and translations.

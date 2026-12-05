@@ -7,6 +7,8 @@ const ROUTES = {
   interval: ['interval-practice.html'],
   'written-to-sounding': ['note-entry.html', { direction: 'written-to-sounding' }],
   'sounding-to-written': ['note-entry.html', { direction: 'sounding-to-written' }],
+  'harmonics-judge': ['harmonics.html', { mode: 'judge' }],
+  'harmonics-set': ['harmonics.html', { mode: 'set' }],
 };
 
 function copyFields(from, to, fields) {

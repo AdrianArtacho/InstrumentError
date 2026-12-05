@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173f43">
+  <meta name="description" content="Read the stopped and touched notes of artificial string harmonics and work out the sounding pitch.">
+  <title>InstrumentError · Flageoletts</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css?v=1.6.0">
+  <link rel="stylesheet" href="./note-entry.css?v=1.6.0">
+  <link rel="stylesheet" href="./exercise-menu.css?v=1.9.1">
+  <link rel="stylesheet" href="./harmonics.css?v=1.10.0">
+</head>
+<body class="entry-page">
+  <main class="entry-main harmonic-main">
+    <header class="entry-header">
+      <nav class="entry-navigation" aria-label="InstrumentError">
+        <a id="harmonic-back" href="./index.html" data-copy="back">← Fehler erkennen</a>
+        <div class="exercise-menu-tools">
+          <button type="button" class="exercise-menu-button" id="exercise-menu-button">Übungen</button>
+          <button type="button" class="exercise-menu-button exercise-fullscreen-button" id="fullscreen-button" aria-label="Vollbild" title="Vollbild">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M8 3H3v5m9-5h5v5M3 12v5h5m9-5v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-fullscreen-label>Vollbild</span>
+          </button>
+          <button type="button" class="language-button" id="harmonic-language" aria-label="Switch to English">EN</button>
+        </div>
+      </nav>
+      <div class="entry-mode-row">
+        <p class="section-label" data-copy="eyebrow">KÜNSTLICHE FLAGEOLETTS · STREICHER</p>
+        <nav class="entry-directions" id="harmonic-modes" aria-label="Übung">
+          <a id="harmonic-judge-link" href="?mode=judge" data-copy="judge">Klangton prüfen</a>
+          <a id="harmonic-set-link" href="?mode=set" data-copy="set">Klangton setzen</a>
+        </nav>
+      </div>
+      <div class="entry-title-row">
+        <div>
+          <h1 id="harmonic-instrument">…</h1>
+          <p id="harmonic-prompt"></p>
+        </div>
+        <p class="entry-stats" id="harmonic-stats"></p>
+      </div>
+    </header>
+    <div class="entry-staves harmonic-staves">
+      <section class="entry-card harmonic-card" aria-labelledby="harmonic-grip-title">
+        <header class="entry-card-title">
+          <div><p class="section-label" data-copy="written">NOTIERT</p><h2 id="harmonic-grip-title" data-copy="grip">Spielnotation</h2></div>
+          <span class="clef-badge" id="harmonic-string"></span>
+        </header>
+        <div id="harmonic-grip" class="entry-given-score"></div>
+        <div class="harmonic-foot harmonic-legend">
+          <span><span class="harmonic-head" aria-hidden="true"></span><span data-copy="stop">Fest greifen</span></span>
+          <span><span class="harmonic-head harmonic-head-diamond" aria-hidden="true"></span><span data-copy="touch">Leicht berühren</span></span>
+        </div>
+      </section>
+      <section class="entry-card entry-answer-card harmonic-card" aria-labelledby="harmonic-sound-title">
+        <header class="entry-card-title harmonic-sound-heading">
+          <div><p class="section-label" id="harmonic-sound-kicker"></p><h2 id="harmonic-sound-title" data-copy="sound">Klangton</h2></div>
+          <span class="harmonic-partial" id="harmonic-partial" hidden><strong id="harmonic-ordinal"></strong> <span data-copy="partial">Teilton</span></span>
+        </header>
+        <p class="harmonic-ottava" id="harmonic-ottava" hidden></p>
+        <div id="harmonic-sound" class="entry-answer-score"></div>
+        <div id="harmonic-choices" class="harmonic-foot harmonic-choices" role="group">
+          <button type="button" class="secondary-button" data-judgment="correct" aria-pressed="false"><span data-copy="yes">Stimmt</span><kbd aria-hidden="true">K</kbd></button>
+          <button type="button" class="secondary-button" data-judgment="incorrect" aria-pressed="false"><span data-copy="no">Stimmt nicht</span><kbd aria-hidden="true">F</kbd></button>
+        </div>
+        <div id="harmonic-entry" class="harmonic-foot entry-accidental-row" hidden>
+          <div id="harmonic-accidentals" class="entry-accidentals" role="group" aria-label="Vorzeichen">
+            <button type="button" data-accidental="-1" aria-label="Be" aria-pressed="false">♭</button>
+            <button type="button" data-accidental="0" aria-label="Auflösungszeichen" aria-pressed="true">♮</button>
+            <button type="button" data-accidental="1" aria-label="Kreuz" aria-pressed="false">♯</button>
+          </div>
+          <span class="entry-note-name" id="harmonic-note" aria-live="polite">—</span>
+        </div>
+      </section>
+    </div>
+    <p id="harmonic-help" class="entry-staff-help"></p>
+    <div class="entry-footer">
+      <div class="entry-feedback">
+        <div id="harmonic-feedback" role="status"></div>
+        <a id="harmonic-source" class="harmonic-source" href="https://github.com/AdrianArtacho/a09/tree/main/sandbox/flageoletts-saiten" target="_blank" rel="noopener" data-copy="source" hidden>Unterrichtsmaterial · Flageoletts auf Saiten</a>
+        <p id="fullscreen-status" class="exercise-fullscreen-status" role="status" hidden></p>
+      </div>
+      <div class="entry-actions">
+        <button type="button" id="harmonic-toggle" class="secondary-button" hidden></button>
+        <button type="button" id="harmonic-check" class="primary-button" disabled><span data-copy="check">Prüfen</span><kbd aria-hidden="true">↵</kbd></button>
+        <button type="button" id="harmonic-next" class="primary-button" hidden><span data-copy="next">Weiter</span><kbd aria-hidden="true">↵</kbd></button>
+      </div>
+    </div>
+  </main>
+  <noscript><p class="noscript">Please enable JavaScript to use InstrumentError.</p></noscript>
+  <script src="./vendor/vexflow.js"></script>
+  <script type="module" src="./src/harmonic-app.js?v=1.10.0"></script>
+</body>
+</html>

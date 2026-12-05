@@ -14,6 +14,8 @@ test('all exercise URLs stay on the repository subpath and select their mode', (
     ['interval', 'interval-practice.html', {}],
     ['written-to-sounding', 'note-entry.html', { direction: 'written-to-sounding' }],
     ['sounding-to-written', 'note-entry.html', { direction: 'sounding-to-written' }],
+    ['harmonics-judge', 'harmonics.html', { mode: 'judge' }],
+    ['harmonics-set', 'harmonics.html', { mode: 'set' }],
   ];
   for (const [target, file, params] of expected) {
     const url = follow(target, root + 'note-entry.html?irrelevant=no#score', 'written-to-sounding', { language: 'en' });
@@ -90,4 +92,17 @@ test('a fullscreen offer follows the current drill back to the original quiz', (
   const back = follow('spot', intermediate, 'interval');
   assert.equal(back.searchParams.get('fullscreen'), '1');
   assert.equal(back.searchParams.has('instruments'), false);
+});
+
+test('harmonics mode switches preserve instrument filters, fullscreen and the original quiz', () => {
+  const source = root + '?instruments=strings&errors=transposition&fullscreen=1&preview=1';
+  const judge = follow('harmonics-judge', source, 'spot', { language: 'de' });
+  const enter = follow('harmonics-set', judge, 'harmonics-judge');
+  assert.equal(enter.searchParams.get('mode'), 'set');
+  assert.equal(enter.searchParams.get('instruments'), 'strings');
+  assert.equal(enter.searchParams.get('fullscreen'), '1');
+  assert.equal(enter.searchParams.get('preview'), '1');
+  assert.equal(enter.searchParams.get('lang'), 'de');
+  const back = follow('spot', enter, 'harmonics-set');
+  assert.deepEqual(readExerciseLink(back.searchParams), readExerciseLink(new URL(source).searchParams));
 });

@@ -1,0 +1,39 @@
+.harmonic-main .entry-header { gap: 9px; }
+.harmonic-staves .harmonic-card { padding: clamp(11px, 2vw, 20px); }
+.harmonic-card .entry-card-title { align-items: flex-start; }
+.harmonic-main #harmonic-sound { border-radius: 6px; cursor: default; }
+.harmonic-foot { min-height: 41px; }
+.harmonic-legend, .harmonic-choices {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+}
+.harmonic-legend { color: var(--muted); font-size: .83rem; }
+.harmonic-legend > span { display: inline-flex; align-items: center; gap: 7px; }
+.harmonic-head { width: .85em; height: .62em; flex: none; border-radius: 50%; background: var(--ink); transform: rotate(-20deg); }
+.harmonic-head-diamond { width: .64em; height: .64em; border: 1.5px solid var(--ink); border-radius: 0; background: transparent; transform: rotate(45deg); }
+.harmonic-choices { gap: 6px; }
+.harmonic-choices button { min-height: 41px; }
+.harmonic-choices button[aria-pressed="true"] { border-color: var(--teal); background: #e4eee6; color: var(--teal); }
+.harmonic-partial {
+  display: inline-flex;
+  align-items: center;
+  gap: .38em;
+  padding: .3em .65em;
+  border: 1px solid #afc8b7;
+  border-radius: 7px;
+  color: var(--teal);
+  background: #e7f2e8;
+  font-size: .85rem;
+  white-space: nowrap;
+}
+.harmonic-partial strong { font: 700 1.6em/1.1 var(--serif); }
+.harmonic-ottava { color: var(--muted); font-size: .8rem; margin-top: 5px; }
+.harmonic-source { display: inline-block; font-size: .8rem; margin-top: 4px; }
+@media (max-width: 560px) {
+  .harmonic-main .entry-given-score { min-height: clamp(110px, 20dvh, 175px); }
+  .harmonic-foot { min-height: 33px; }
+  .harmonic-choices button { min-height: 40px; }
+}

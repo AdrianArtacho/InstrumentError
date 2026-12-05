@@ -1,6 +1,6 @@
 # Instrument models and quiz rules
 
-The quiz judges **ordinary conventional writing for the instrument model named on screen**. It is not a proof that a sound is physically impossible. Extended techniques, multiphonics, singing while playing, scordatura, special equipment, pedal-tone demonstrations and unmentioned register extensions are outside the first version's scope. Explanations make this distinction explicit.
+The main quiz judges **ordinary conventional writing for the instrument model named on screen**. It is not a proof that a sound is physically impossible. Extended techniques, multiphonics, singing while playing, scordatura, special equipment, pedal-tone demonstrations and unmentioned register extensions are outside that quiz's scope. Artificial harmonics have a separate drill and do not change the ordinary range limits.
 
 A generated example is a short fragment for one player: normally one 4/4 bar, or a single note for transposition practice. Every incorrect example has exactly one enabled finding; every correct example has none. The engine independently checks both the shown notation and its suggested correction before returning a question.
 
@@ -57,6 +57,19 @@ The expected answer preserves the spelled interval and its octave. For example, 
 The range diagram represents the full reference span of the named model. **Judge the range** asks whether the proposed low and high notes both match that span. Incorrect proposals shift one or both boundaries by a small interval. **Set the boundaries** asks the student to place both endpoints. These drills use the same reference values as `written-range`, which instead asks whether a **particular** score note is playable within the span.
 
 Written view uses the model's written MIDI range. Sounding view applies the model's signed written-to-sounding offset to both endpoints, including octave transpositions, and keeps the model's default clef. For example, double bass retains bass clef, while the written E2–G5 of the four-string model becomes E1–G4 in sounding view.
+
+## Artificial harmonics
+
+The two harmonics drills use the fundamental of the **stopped** string. The normal black notehead is pressed firmly; the diamond marks the lightly touched position. These notes describe two contacts on one string, not a double stop. The right staff shows concert pitch, so the double bass's written octave displacement is accounted for before calculating the partial. In the ideal string model the lowest matching partial sounds at the stopped fundamental's frequency multiplied by the partial number. The exercises use ordinary, approximate pitch notation rather than grading deviations in cents.
+
+| Touch interval above the stopped note | Partial | Sound above the stopped fundamental |
+| --- | ---: | --- |
+| Perfect fifth | 3 | Octave and perfect fifth |
+| Perfect fourth | 4 | Two octaves |
+| Major third | 5 | Two octaves and a major third |
+| Minor third | 6 | Two octaves and a perfect fifth |
+
+The selection of grips is a teaching model, not an assurance of playability or reliable response in every register. Natural harmonics on open strings and other node positions are not part of this drill. See Adrián Artacho’s [Flageoletts auf Saiten](https://github.com/AdrianArtacho/a09/tree/main/sandbox/flageoletts-saiten), in particular the [source notes](https://github.com/AdrianArtacho/a09/blob/main/sandbox/flageoletts-saiten/sources.md). Its notation and acoustics references include [Martin Wulfhorst, *The Orchestral Violinist’s Companion*, pp. 367–369](https://www.barenreiter.co.uk/prefaces/9783761817582.pdf), [Joe Wolfe, UNSW Music Acoustics](https://newt.phys.unsw.edu.au/jw/strings.html), and [Ashley John Long on artificial harmonics for double bass](https://www.themoderndoublebass.org.uk/artificial-harmonics-introduction.html).
 
 ## Sources
 
