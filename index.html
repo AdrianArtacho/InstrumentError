@@ -8,13 +8,17 @@
   <title>InstrumentError · Instrumentation training</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=1.6.0">
+  <link rel="stylesheet" href="./exercise-menu.css?v=1.9.0">
 </head>
 <body class="training-app">
   <a class="skip-link" href="#question-heading" data-i18n="skip">Zur Aufgabe</a>
   <main id="main" class="training-main">
     <article class="question-card" id="question-card">
       <div class="question-topline">
-        <span id="question-number" class="section-label">AUFGABE 01</span>
+        <div class="exercise-menu-question">
+          <button type="button" class="exercise-menu-button" id="exercise-menu-button" aria-haspopup="dialog">Übungen</button>
+          <span id="question-number" class="section-label">AUFGABE 01</span>
+        </div>
         <section class="mini-stats" aria-label="Session statistics">
           <span><strong id="points-stat">0</strong> <span data-i18n="earned">Punkte</span></span>
           <span><strong id="accuracy-stat">—</strong> <span class="sr-only" data-i18n="accuracy">Trefferquote</span></span>
@@ -116,6 +120,6 @@
 <dialog id="new-session-dialog" class="app-dialog small-dialog"><div class="dialog-heading"><h2 data-i18n="newSessionQuestion">Neue Sitzung beginnen?</h2><button class="dialog-close icon-button" aria-label="Schließen">×</button></div><p data-i18n="newSessionHint">Die aktuelle Sitzung bleibt im Gesamtfortschritt erhalten. Punkte, Serie und Übungsrunde starten neu.</p><div class="dialog-actions"><button class="secondary-button dialog-close" data-i18n="cancel">Abbrechen</button><button id="confirm-new-session" class="primary-button" data-i18n="startSession">Neue Sitzung starten</button></div></dialog>
   <noscript><p class="noscript">Please enable JavaScript to use InstrumentError.</p></noscript>
   <script src="./vendor/vexflow.js"></script>
-  <script type="module" src="./src/app.js?v=1.8.0"></script>
+  <script type="module" src="./src/app.js?v=1.9.0"></script>
 </body>
 </html>

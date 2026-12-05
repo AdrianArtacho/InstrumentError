@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { exerciseUrl } from '../src/exercise-routes.js';
+import { readExerciseLink } from '../src/exercise-link.js';
+
+const root = 'https://adrianartacho.github.io/InstrumentError/';
+const follow = (target, url, current, extra = {}) => new URL(exerciseUrl(target, { current, url, ...extra }));
+
+test('all exercise URLs stay on the repository subpath and select their mode', () => {
+  const expected = [
+    ['spot', 'index.html', {}],
+    ['range-judge', 'range-practice.html', { mode: 'judge' }],
+    ['range-set', 'range-practice.html', { mode: 'set' }],
+    ['interval', 'interval-practice.html', {}],
+    ['written-to-sounding', 'note-entry.html', { direction: 'written-to-sounding' }],
+    ['sounding-to-written', 'note-entry.html', { direction: 'sounding-to-written' }],
+  ];
+  for (const [target, file, params] of expected) {
+    const url = follow(target, root + 'note-entry.html?irrelevant=no#score', 'written-to-sounding', { language: 'en' });
+    assert.equal(url.origin + url.pathname, root + file);
+    assert.deepEqual(Object.fromEntries(url.searchParams), { ...params, lang: 'en' });
+    assert.equal(url.hash, '');
+  }
+});
+
+test('ordinary Spot errors resumes its local session when returning from another drill', () => {
+  const outgoing = follow('range-set', root + '?fullscreen=1&preview=1', 'spot', {
+    instrumentIds: ['viola', 'cello'], language: 'de',
+  });
+  assert.equal(outgoing.searchParams.get('instruments'), 'viola,cello');
+  assert.equal(outgoing.searchParams.get('quiz'), 'fullscreen=1');
+
+  const intermediate = follow('interval', outgoing, 'range-set');
+  assert.equal(intermediate.searchParams.get('instruments'), 'viola,cello');
+  const back = follow('spot', intermediate, 'interval');
+  assert.deepEqual(readExerciseLink(back.searchParams), { fullscreen: true });
+  assert.equal(back.searchParams.get('preview'), '1');
+  assert.equal(back.searchParams.get('lang'), 'de');
+  assert.equal(back.searchParams.has('quiz'), false);
+
+  const plain = follow('range-judge', root, 'spot', { instrumentIds: ['violin'] });
+  assert.equal(plain.searchParams.get('quiz'), '');
+  assert.equal(follow('spot', plain, 'range-judge').searchParams.has('instruments'), false);
+});
+
+test('an original filtered Spot errors link retains its aliases and rule selection on return', () => {
+  const source = new URL(root + '?instruments=woodwinds&instruments=viola&errors=written-range&fullscreen=true');
+  const original = readExerciseLink(source.searchParams);
+  const current = follow('sounding-to-written', source, 'spot', {
+    instrumentIds: ['flute', 'viola'],
+    quizQuery: source.searchParams,
+  });
+  assert.equal(current.searchParams.get('instruments'), 'flute,viola');
+  assert.equal(current.searchParams.get('errors'), 'written-range');
+
+  const returnToQuiz = follow('spot', current, 'sounding-to-written');
+  assert.deepEqual(returnToQuiz.searchParams.getAll('instruments'), ['woodwinds', 'viola']);
+  assert.deepEqual(readExerciseLink(returnToQuiz.searchParams), original);
+});
+
+test('standalone links preserve current filters and pitch, with optional pitch override', () => {
+  const source = root + 'range-practice.html?mode=set&pitch=sounding&instruments=strings&instruments=trumpet-bb&errors=transposition&lang=en';
+  const intermediate = follow('interval', source, 'range-set');
+  assert.deepEqual(intermediate.searchParams.getAll('instruments'), ['strings', 'trumpet-bb']);
+  assert.equal(intermediate.searchParams.has('quiz'), false);
+  assert.equal(intermediate.searchParams.get('pitch'), 'sounding');
+  const defaultReturn = follow('range-judge', intermediate, 'interval');
+  assert.equal(defaultReturn.searchParams.get('pitch'), 'sounding');
+  const override = follow('range-judge', intermediate, 'interval', { pitch: 'written' });
+  assert.equal(override.searchParams.get('pitch'), 'written');
+  const back = follow('spot', intermediate, 'interval');
+  assert.equal(back.searchParams.get('errors'), 'transposition');
+  assert.deepEqual(back.searchParams.getAll('instruments'), ['strings', 'trumpet-bb']);
+});
+
+test('return context cannot change the site, destination path, language or preview mode', () => {
+  const source = new URL('interval-practice.html', root);
+  source.searchParams.set('quiz', 'url=https://another.example&mode=set&lang=xx&preview=1&instruments=viola');
+  source.searchParams.set('lang', 'de');
+  const back = follow('spot', source, 'interval');
+  assert.equal(back.origin + back.pathname, root + 'index.html');
+  assert.deepEqual(Object.fromEntries(back.searchParams), { lang: 'de', instruments: 'viola' });
+  assert.throws(() => follow('__proto__', root, 'spot'), RangeError);
+});

@@ -33,6 +33,8 @@ Browser storage is device/browser specific; clearing site data removes saved pro
 
 ## Practice rounds
 
+Open **Übungen / Exercises** from any drill to switch between Spot errors, range practice and transposition practice. Instrument filters travel with you, and each drill keeps its own round progress.
+
 The round counter shows how many questions you’ve mastered. A correct answer takes that question out of the round. Missed questions stay in the set and come back in random order, with other questions in between when possible. Once every question is right, **New round** refills the set and starts the counter again. Progress stays in this browser when you reload or return later.
 
 The drills track rounds independently. The selected instruments, written versus sounding range, and each direction of note entry all have their own progress. **Spot errors** draws ten examples across the selected error types for each set. A boundary round has one question per instrument; a range judgment round has one correct and one incorrect diagram per instrument. Interval practice has one question per instrument, and note entry has three per instrument in each direction.

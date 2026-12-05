@@ -2,6 +2,7 @@ import { FAMILIES, INSTRUMENTS, getInstrument } from './instruments.js';
 import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
 import { intervalCards } from './mastery-cards.js?v=1.8.0';
 import { loadState } from './session.js?v=1.3.0';
+import { createExerciseMenu } from './exercise-menu.js?v=1.9.0';
 
 const COPY = {
   de: {
@@ -37,6 +38,7 @@ const COPY = {
 const $ = id => document.getElementById(id);
 const group = $('interval-options');
 const params = new URLSearchParams(location.search);
+const exerciseMenu = createExerciseMenu({ trigger: $('exercise-menu-button'), current: 'interval' });
 const tokens = params.getAll('instruments').flatMap(value => value.split(',')).map(value => value.trim()).filter(Boolean);
 const selection = INSTRUMENTS.filter(item => tokens.includes(item.id) || tokens.includes(item.family)).map(item => item.id);
 const invalidSelection = params.has('instruments') && !selection.length;
@@ -55,21 +57,14 @@ let result;
 const copy = () => COPY[language];
 const radioAt = index => group.children[index]?.querySelector('input');
 function updateLinks() {
+  exerciseMenu.update({ language });
   const links = [
-    ['interval-forward', 'note-entry.html', 'written-to-sounding'],
-    ['interval-reverse', 'note-entry.html', 'sounding-to-written'],
-    ['interval-current', 'interval-practice.html'],
-    ['interval-back', 'index.html'],
+    ['interval-forward', 'written-to-sounding'],
+    ['interval-reverse', 'sounding-to-written'],
+    ['interval-current', 'interval'],
+    ['interval-back', 'spot'],
   ];
-  for (const [id, path, direction] of links) {
-    const url = new URL('./' + path, location.href);
-    if (direction) url.searchParams.set('direction', direction);
-    if (id !== 'interval-back') url.searchParams.set('lang', language);
-    if (selection.length) url.searchParams.set('instruments', tokens.join(','));
-    if (params.has('errors')) url.searchParams.set('errors', params.get('errors'));
-    if (preview) url.searchParams.set('preview', '1');
-    $(id).href = url.href;
-  }
+  for (const [id, target] of links) $(id).href = exerciseMenu.href(target);
 }
 
 function renderOptions() {

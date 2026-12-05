@@ -8,10 +8,19 @@ import { renderScore } from './notation.js?v=1.4.1';
 import { TEXT } from './i18n.js?v=1.8.0';
 import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
 import { spotCards } from './spot-cards.js?v=1.8.0';
+import { createExerciseMenu } from './exercise-menu.js?v=1.9.0';
+import { exerciseUrl } from './exercise-routes.js?v=1.9.0';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const exercise = readExerciseLink(params);
+const quizQuery = new URLSearchParams();
+if (exercise.config) {
+  for (const key of ['instruments', 'errors']) {
+    for (const value of params.getAll(key)) quizQuery.append(key, value);
+  }
+}
+if (exercise.fullscreen) quizQuery.set('fullscreen', '1');
 const namespace = JSON.stringify([params.get('preview') === '1', exercise.config ?? null]);
 const storage = params.get('preview') === '1' || exercise.config ? {
   getItem: key => localStorage.getItem((exercise.config ? `instrument-error.link.${namespace}.${key}` : `instrument-error.preview.${key}`)),
@@ -29,6 +38,7 @@ if (exercise.config && ['instrumentIds','ruleIds'].some(key => JSON.stringify(st
 state.config.instrumentIds = state.config.instrumentIds.filter(id => getInstrument(id));
 state.config.ruleIds = state.config.ruleIds.filter(id => getRule(id));
 if (!getEligibleInstruments(state.config).length) state.config = { ...defaultConfig, language: state.config.language };
+if (['de', 'en'].includes(params.get('lang'))) state.config.language = params.get('lang');
 if (state.active.current && (!getInstrument(state.active.current.question.instrumentId) || validateQuestion(state.active.current.question).length !== (state.active.current.question.answer === 'incorrect' ? 1 : 0) || (state.active.current.phase !== 'resolved' && state.active.current.question.scenario === 'written-range' && !state.active.current.question.rangeContext))) {
   state = { ...state, active: { ...state.active, current: null }, lastResult: null };
 }
@@ -74,24 +84,16 @@ function translatePage() {
   document.querySelectorAll('.icon-button.dialog-close').forEach(el => el.setAttribute('aria-label', t('close')));
   updateStorageNotice();
 }
-function practiceUrl(path, instrumentIds, options = {}) {
-  const url = new URL(path, location.href);
-  for (const [key, value] of Object.entries(options)) url.searchParams.set(key, value);
-  url.searchParams.set('lang', lang());
-  if (instrumentIds.length) url.searchParams.set('instruments', instrumentIds.join(','));
-  if (params.has('errors')) url.searchParams.set('errors', state.config.ruleIds.join(','));
-  if (params.get('preview') === '1') url.searchParams.set('preview', '1');
-  return url.href;
+function practiceContext(instrumentIds) {
+  const selected = instrumentIds.length && (instrumentIds.length !== allInstruments.length || params.has('instruments'))
+    ? instrumentIds : undefined;
+  return { language: lang(), instrumentIds: selected, quizQuery };
 }
-function entryPracticeUrl(direction, instrumentIds) {
-  return direction
-    ? practiceUrl('./note-entry.html', instrumentIds, { direction })
-    : practiceUrl('./interval-practice.html', instrumentIds);
-}
-function rangePracticeUrl(mode, instrumentIds) {
-  return practiceUrl('./range-practice.html', instrumentIds, { mode });
+function practiceUrl(target, instrumentIds) {
+  return exerciseUrl(target, { current: 'spot', url: location.href, ...practiceContext(instrumentIds) });
 }
 function renderFilters() {
+  exerciseMenu.update(practiceContext(state.config.instrumentIds));
   const active=document.activeElement;
   const restoreFamily=active?.dataset?.family;
   const restoreInput=active?.tagName==='INPUT'?active.value:null;
@@ -130,11 +132,11 @@ function renderFilters() {
     input.addEventListener('change',()=>{draft.ruleIds=input.checked?[...draft.ruleIds,rule.id]:draft.ruleIds.filter(id=>id!==rule.id);renderFilters();});
     label.append(input,element('span','',name(rule)));rules.append(label);
   }
-  $('entry-forward-link').href = entryPracticeUrl('written-to-sounding', draft.instrumentIds);
-  $('entry-reverse-link').href = entryPracticeUrl('sounding-to-written', draft.instrumentIds);
-  $('entry-interval-link').href = entryPracticeUrl(null, draft.instrumentIds);
-  $('range-judge-link').href = rangePracticeUrl('judge', draft.instrumentIds);
-  $('range-set-link').href = rangePracticeUrl('set', draft.instrumentIds);
+  $('entry-forward-link').href = practiceUrl('written-to-sounding', draft.instrumentIds);
+  $('entry-reverse-link').href = practiceUrl('sounding-to-written', draft.instrumentIds);
+  $('entry-interval-link').href = practiceUrl('interval', draft.instrumentIds);
+  $('range-judge-link').href = practiceUrl('range-judge', draft.instrumentIds);
+  $('range-set-link').href = practiceUrl('range-set', draft.instrumentIds);
   $('selected-count').textContent=draft.instrumentIds.length;
   const eligible=getEligibleInstruments(draft);
   $('filter-note').textContent=eligible.length?`${eligible.length} ${t('validSelection')}${eligible.length<draft.instrumentIds.length?' '+t('noApplicable'):''}`:t('noSelection');
@@ -248,11 +250,11 @@ async function drawQuestion() {
     ? (correctedNotation ? 'soundingCorrected' : 'soundingPitch')
     : (correctedNotation ? 'writtenCorrected' : 'writtenPitch'));
   $('entry-current-link').hidden = !Number.isInteger(question.soundingPitch);
-  $('entry-current-link').href = entryPracticeUrl('written-to-sounding', state.config.instrumentIds);
+  $('entry-current-link').href = practiceUrl('written-to-sounding', state.config.instrumentIds);
   $('interval-current-link').hidden = $('entry-current-link').hidden;
-  $('interval-current-link').href = entryPracticeUrl(null, state.config.instrumentIds);
+  $('interval-current-link').href = practiceUrl('interval', state.config.instrumentIds);
   $('range-current-link').hidden = !isRangeQuestion(question);
-  $('range-current-link').href = rangePracticeUrl('judge', state.config.instrumentIds);
+  $('range-current-link').href = practiceUrl('range-judge', state.config.instrumentIds);
   $('score').setAttribute('aria-busy','true');
   const concert = updateConcertPitch(question,phase);
   updateAnswerControls();
@@ -397,7 +399,15 @@ $('answer-incorrect').addEventListener('click',()=>choose('incorrect'));
 $('resolve-button').addEventListener('click',resolve);
 $('next-button').addEventListener('click',next);
 $('correction-toggle').addEventListener('click',async()=>{if(busy)return;showCorrected=!showCorrected;await drawQuestion();});
-$('language-button').addEventListener('click',async()=>{state={...state,config:{...state.config,language:lang()==='de'?'en':'de'}};persist();await refresh();if($('progress-dialog').open)renderProgress();});
+$('language-button').addEventListener('click',async()=>{
+  state={...state,config:{...state.config,language:lang()==='de'?'en':'de'}};
+  if(params.has('lang')) {
+    const url = new URL(location.href);
+    url.searchParams.set('lang',lang());
+    window.history.replaceState(window.history.state,'',url);
+  }
+  persist();await refresh();if($('progress-dialog').open)renderProgress();
+});
 $('apply-filters').addEventListener('click',async()=>{
   if(!getEligibleInstruments(draft).length)return;
   state={...state,config:{...state.config,instrumentIds:[...draft.instrumentIds],ruleIds:[...draft.ruleIds]}};
@@ -441,5 +451,6 @@ document.addEventListener('keydown',event=>{
 });
 let resizeTimer;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(state.active.current)drawQuestion();},120);});
+const exerciseMenu = createExerciseMenu({ trigger: $('exercise-menu-button'), current: 'spot' });
 await refresh();
 persist();

@@ -5,6 +5,7 @@ import { mountRangeStaff } from './range-staff.js?v=1.7.3';
 import { loadState } from './session.js?v=1.3.0';
 import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
 import { rangeCards } from './mastery-cards.js?v=1.8.0';
+import { createExerciseMenu } from './exercise-menu.js?v=1.9.0';
 
 const COPY = {
   de: {
@@ -60,6 +61,7 @@ const params = new URLSearchParams(location.search);
 const mode = params.get('mode') === 'set' ? 'set' : 'judge';
 const pitchView = params.get('pitch') === 'sounding' ? 'sounding' : 'written';
 const constructing = mode === 'set';
+const exerciseMenu = createExerciseMenu({ trigger: $('exercise-menu-button'), current: `range-${mode}` });
 const tokens = params.getAll('instruments').flatMap(value => value.split(',')).map(value => value.trim()).filter(Boolean);
 const selection = INSTRUMENTS.filter(item => tokens.includes(item.id) || tokens.includes(item.family)).map(item => item.id);
 const invalidSelection = params.has('instruments') && !selection.length;
@@ -86,6 +88,7 @@ const noteLabel = bound => rangePitchLabel(bound, lang);
 const focusBound = () => boundButtons.find(button => button.dataset.bound === active)?.focus({ preventScroll: true });
 
 function updateLinks() {
+  exerciseMenu.update({ language: lang });
   const links = [
     ['range-judge', 'judge', pitchView, mode === 'judge'],
     ['range-set', 'set', pitchView, mode === 'set'],
@@ -93,22 +96,13 @@ function updateLinks() {
     ['range-sounding', mode, 'sounding', pitchView === 'sounding'],
   ];
   for (const [id, nextMode, nextPitch, current] of links) {
-    const url = new URL('./range-practice.html', location.href);
-    url.searchParams.set('mode', nextMode);
+    const url = new URL(exerciseMenu.href(`range-${nextMode}`));
     url.searchParams.set('pitch', nextPitch);
-    url.searchParams.set('lang', lang);
-    if (preview) url.searchParams.set('preview', '1');
-    if (selection.length) url.searchParams.set('instruments', tokens.join(','));
-    if (params.has('errors')) url.searchParams.set('errors', params.get('errors'));
     $(id).href = url.href;
     if (current) $(id).setAttribute('aria-current', 'page');
     else $(id).removeAttribute('aria-current');
   }
-  const back = new URL('./index.html', location.href);
-  if (preview) back.searchParams.set('preview', '1');
-  if (selection.length) back.searchParams.set('instruments', tokens.join(','));
-  if (params.has('errors')) back.searchParams.set('errors', params.get('errors'));
-  $('range-back').href = back.href;
+  $('range-back').href = exerciseMenu.href('spot');
 }
 
 function update() {
@@ -287,7 +281,7 @@ $('range-solution').addEventListener('click', () => { showSolution = !showSoluti
 $('range-language').addEventListener('click', () => { lang = lang === 'de' ? 'en' : 'de'; if (view) update(); });
 document.addEventListener('keydown', event => {
   if (loading || failed || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
-      event.target.closest?.('a, input, select, textarea')) return;
+      document.querySelector('dialog[open]') || event.target.closest?.('a, input, select, textarea')) return;
   if (event.key === 'Enter' && event.repeat) {
     event.preventDefault();
     return;

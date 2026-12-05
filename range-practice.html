@@ -10,13 +10,17 @@
   <link rel="stylesheet" href="./styles.css?v=1.7.0">
   <link rel="stylesheet" href="./note-entry.css?v=1.6.0">
   <link rel="stylesheet" href="./range-practice.css?v=1.7.3">
+  <link rel="stylesheet" href="./exercise-menu.css?v=1.9.0">
 </head>
 <body class="entry-page">
   <main class="entry-main range-main">
     <header class="entry-header">
       <nav class="entry-navigation" aria-label="InstrumentError">
         <a id="range-back" href="./index.html" data-copy="back">← Fehler erkennen</a>
-        <button id="range-language" class="language-button" type="button" aria-label="Switch to English">EN</button>
+        <div class="exercise-menu-tools">
+          <button id="exercise-menu-button" class="exercise-menu-button" type="button">Übungen</button>
+          <button id="range-language" class="language-button" type="button" aria-label="Switch to English">EN</button>
+        </div>
       </nav>
       <div class="entry-mode-row">
         <p class="section-label" data-copy="eyebrow">TONUMFANG · TRAINING</p>
@@ -86,6 +90,6 @@
   </main>
   <noscript><p class="noscript">Please enable JavaScript to use InstrumentError.</p></noscript>
   <script src="./vendor/vexflow.js"></script>
-  <script type="module" src="./src/range-app.js?v=1.8.0"></script>
+  <script type="module" src="./src/range-app.js?v=1.9.0"></script>
 </body>
 </html>

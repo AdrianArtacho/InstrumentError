@@ -4,6 +4,7 @@ import { mountEntryStaff } from './entry-staff.js?v=1.6.0';
 import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
 import { noteEntryCards } from './mastery-cards.js?v=1.8.0';
 import { loadState } from './session.js?v=1.3.0';
+import { createExerciseMenu } from './exercise-menu.js?v=1.9.0';
 
 const COPY = {
   de: {
@@ -40,6 +41,7 @@ const forward = 'written-to-sounding';
 const reverse = 'sounding-to-written';
 const direction = params.get('direction') === reverse ? reverse : forward;
 const forwardMode = direction === forward;
+const exerciseMenu = createExerciseMenu({ trigger: $('exercise-menu-button'), current: direction });
 const tokens = params.getAll('instruments').flatMap(s => s.split(',')).map(s => s.trim()).filter(Boolean);
 const selected = INSTRUMENTS.filter(i => tokens.includes(i.id) || (FAMILIES.some(f => f.id === i.family) && tokens.includes(i.family)));
 const instrumentIds = selected.length ? selected.map(i => i.id) : INSTRUMENTS.map(i => i.id);
@@ -64,28 +66,14 @@ const c = () => COPY[lang];
 const namedKey = key => formatEntryKey(key, lang);
 
 function updateLinks() {
+  exerciseMenu.update({ language: lang });
   for (const [id, dir] of [['entry-forward', forward], ['entry-reverse', reverse]]) {
-    const next = new URL(location.href);
-    next.searchParams.set('direction', dir);
-    next.searchParams.set('lang', lang);
-    $(id).href = next.href;
+    $(id).href = exerciseMenu.href(dir);
     if (dir === direction) $(id).setAttribute('aria-current', 'page');
     else $(id).removeAttribute('aria-current');
   }
-  const intervalLink = $('entry-interval');
-  if (intervalLink) {
-    const interval = new URL('./interval-practice.html', location.href);
-    interval.searchParams.set('lang', lang);
-    if (params.has('instruments')) interval.searchParams.set('instruments', tokens.join(','));
-    if (params.has('errors')) interval.searchParams.set('errors', params.get('errors'));
-    if (preview) interval.searchParams.set('preview', '1');
-    intervalLink.href = interval.href;
-  }
-  const back = new URL('./index.html', location.href);
-  if (selected.length) back.searchParams.set('instruments', tokens.join(','));
-  if (params.has('errors')) back.searchParams.set('errors', params.get('errors'));
-  if (preview) back.searchParams.set('preview', '1');
-  $('back-to-quiz').href = back.href;
+  $('entry-interval').href = exerciseMenu.href('interval');
+  $('back-to-quiz').href = exerciseMenu.href('spot');
 }
 
 function update() {
@@ -207,7 +195,8 @@ $('entry-language').addEventListener('click', () => {
 });
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
-      event.key !== 'Enter' || event.target.closest?.('a, button, input, select, textarea')) return;
+      event.key !== 'Enter' || document.querySelector('dialog[open]') ||
+      event.target.closest?.('a, button, input, select, textarea')) return;
   event.preventDefault();
   if (result) nextQuestion();
   else checkAnswer();
