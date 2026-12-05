@@ -124,6 +124,7 @@ function update() {
   $('harmonic-choices').setAttribute('aria-label', t.chooseAnswer);
   $('harmonic-instrument').textContent = getInstrument(question.instrumentId).names[lang];
   $('harmonic-prompt').textContent = isEntry ? t.setPrompt : t.judgePrompt;
+  $('harmonic-help').textContent = isEntry ? t.setHelp : t.judgeHelp;
   $('harmonic-stats').textContent = t.progress(progress);
   const stringLabel = t.string(roman[question.stringNumber - 1], noteLabel(question.open));
   $('harmonic-string').textContent = stringLabel;
