@@ -1,7 +1,7 @@
 import { INSTRUMENTS, getInstrument } from './instruments.js';
 import { entryPitch, entryStaffBounds } from './engine.js?v=1.5.0';
 import { generateRangeQuestion, gradeRangeBounds, rangePitchLabel, rangePracticeView } from './range-practice.js?v=1.7.0';
-import { mountRangeStaff } from './range-staff.js?v=1.7.1';
+import { mountRangeStaff } from './range-staff.js?v=1.7.3';
 import { loadState } from './session.js?v=1.3.0';
 
 const COPY = {
@@ -16,7 +16,7 @@ const COPY = {
     choiceCorrect: 'Stimmt', choiceIncorrect: 'Stimmt nicht', correct: 'Richtig.', incorrect: 'Nicht ganz.',
     lower: 'Tiefster Ton', upper: 'Höchster Ton', edges: 'Grenzen des Tonumfangs',
     'too-low': 'zu tief', 'too-high': 'zu hoch', exact: 'stimmt',
-    shown: 'Gezeigter Umfang', entered: 'Dein Umfang', solution: 'Referenzumfang',
+    shown: 'Gezeigter Umfang', entered: 'Dein Umfang', solution: 'Referenzumfang', comparison: 'Tonumfang im Vergleich',
     show: 'Referenz zeigen', hide: 'Zurück zur Aufgabe', check: 'Prüfen', next: 'Weiter',
     reference: 'Tonumfangstabellen · MUK Drive · Adrián Artacho',
     accidentals: 'Vorzeichen', accidentalNames: ['Be', 'Auflösungszeichen', 'Kreuz'],
@@ -36,7 +36,7 @@ const COPY = {
     choiceCorrect: 'Yes', choiceIncorrect: 'No', correct: 'Correct.', incorrect: 'Not quite.',
     lower: 'Lowest note', upper: 'Highest note', edges: 'Range endpoints',
     'too-low': 'too low', 'too-high': 'too high', exact: 'right',
-    shown: 'Displayed range', entered: 'Your range', solution: 'Reference range',
+    shown: 'Displayed range', entered: 'Your range', solution: 'Reference range', comparison: 'Range comparison',
     show: 'Show reference', hide: 'Back to question', check: 'Check', next: 'Next',
     reference: 'Range charts · MUK Drive · Adrián Artacho',
     accidentals: 'Accidentals', accidentalNames: ['Flat', 'Natural', 'Sharp'],
@@ -119,13 +119,22 @@ function update() {
   $('range-judge-controls').hidden = constructing;
   $('range-set-controls').hidden = !constructing;
   const shown = showSolution ? view.expected : constructing ? draft : view.proposed;
-  const label = showSolution ? t.solution : constructing ? t.entered : t.shown;
+  const comparison = constructing && !!result;
+  const label = comparison ? t.comparison : showSolution ? t.solution : constructing ? t.entered : t.shown;
   $('range-score-title').textContent = label + ' · ' + t[pitchView];
+  $('range-legend').hidden = !comparison;
   const locked = !constructing || loading || failed || !!result;
+  const descriptions = comparison
+    ? [
+      `${t.entered}: ${noteLabel(draft.lower)} – ${noteLabel(draft.upper)}`,
+      `${t.solution}: ${noteLabel(view.expected.lower)} – ${noteLabel(view.expected.upper)}`,
+    ]
+    : sides.map(side => `${t[side]}: ${noteLabel(shown[side]) || '—'}`);
   staff?.update({
     ...shown, active: constructing && !result ? active : null, locked,
-    tone: showSolution || (result && (constructing ? result === 'correct' : question.answer === 'correct')) ? 'correct' : result ? 'incorrect' : 'normal',
-    label: [label, t[pitchView], t.clefs[view.clef], ...sides.map(side => `${t[side]}: ${noteLabel(shown[side]) || '—'}`)].join(' · '),
+    reference: comparison ? view.expected : null,
+    tone: constructing || !result ? 'normal' : showSolution || question.answer === 'correct' ? 'correct' : 'incorrect',
+    label: [label, t[pitchView], t.clefs[view.clef], ...descriptions].join(' · '),
   });
 
   for (const button of boundButtons) {
@@ -149,7 +158,7 @@ function update() {
   $('range-next').hidden = !result;
   const actual = constructing ? draft : view.proposed;
   const grade = result ? gradeRangeBounds(view, actual) : null;
-  $('range-solution').hidden = !grade || grade.correct;
+  $('range-solution').hidden = constructing || !grade || grade.correct;
   $('range-solution').textContent = showSolution ? t.hide : t.show;
   $('range-solution').setAttribute('aria-pressed', String(showSolution));
   $('range-model-note').hidden = !result;

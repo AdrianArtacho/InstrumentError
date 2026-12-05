@@ -47,6 +47,8 @@ Mixed practice favors transposing instruments. The same instrument and family fi
 
 Open **Settings → Range practice** or follow **Practise ranges** on a range question. In [Judge the range](https://adrianartacho.github.io/InstrumentError/range-practice.html?mode=judge), decide whether the shaded span shows both limits of the named instrument model (**K** = correct, **F** = incorrect). In [Set the boundaries](https://adrianartacho.github.io/InstrumentError/range-practice.html?mode=set), use the staff to place the low and high notes. Click, tap or drag, or select a boundary with **1** or **2**, move it with **↑ / ↓** and choose its accidental with **← / →**. Press **Enter** to check and again to continue.
 
+After checking a boundary entry, your range stays on the left and the reference range appears in green beside it on the same staff.
+
 **Written** is the default. **Sounding** uses concert pitches while keeping the instrument's usual clef. For example, the model's B♭ trumpet range is written F♯3–C6 and sounds E3–B♭5, both shown in treble clef. The limits are teaching references for each named model.
 
 For a shareable link, use `mode=judge` or `mode=set`, `pitch=written` or `pitch=sounding`, and the usual `instruments` filter. For example, [set the sounding ranges of the woodwinds](https://adrianartacho.github.io/InstrumentError/range-practice.html?mode=set&pitch=sounding&instruments=woodwinds).

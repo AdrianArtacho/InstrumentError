@@ -8,6 +8,26 @@
 .range-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 275px); gap: 12px; }
 .range-score-card.entry-card, .range-control-card.entry-card { padding: clamp(11px, 1.8vw, 20px); }
 .range-score-card h2, .range-control-card h2 { font: 750 11px var(--sans); letter-spacing: 1.15px; }
+.range-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  justify-content: center;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: .83rem;
+}
+.range-legend li { display: flex; align-items: center; gap: 6px; }
+.range-legend li::before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  border: 1px solid #627772;
+  border-radius: 2px;
+  background: #e5e9e7;
+}
+.range-legend .range-legend-reference::before { border-color: #14634f; background: #d7eee8; }
 .range-score { flex: 1; position: relative; min-height: 320px; }
 .range-control-card { justify-content: center; gap: 13px; }
 .range-control-group { display: grid; gap: 7px; }

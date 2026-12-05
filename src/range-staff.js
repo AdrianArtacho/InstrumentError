@@ -14,6 +14,9 @@ const TONES = {
   correct: { fill: '#e2eee2', stroke: '#26735d' },
   incorrect: { fill: '#f3e5e0', stroke: '#a75241' },
 };
+const REFERENCE_TONE = { fill: '#d7eee8', stroke: '#14634f' };
+const CENTER = (BAND_LEFT + BAND_RIGHT) / 2;
+const COMPARISON_GAP = 18;
 let fontReady;
 
 function svgElement(tag, attributes = {}) {
@@ -28,7 +31,8 @@ const horizontal = (x1, x2, y, stroke, weight, extra) => svgElement('line', {
 
 /** Mount a single clef and fixed pitch extent. Endpoints are diatonic staff
  * steps with separate accidentals. onSet(end, step, {commit}) reports pointer
- * placement and dragging without mutating the caller's answer.
+ * placement and dragging without mutating the caller's answer. A locked
+ * reference {lower, upper} is drawn to the right of that answer.
  */
 export async function mountRangeStaff(container, options) {
   const vf = window.VexFlow;
@@ -82,21 +86,18 @@ export async function mountRangeStaff(container, options) {
   svg.append(annotation, hit);
   container.replaceChildren(host);
 
-  let state = { lower: null, upper: null, active: 'lower', locked: true, tone: 'normal', ...options };
+  let state = { lower: null, upper: null, reference: null, active: 'lower', locked: true, tone: 'normal', ...options };
   let drag;
 
-  function draw() {
-    const color = TONES[state.tone] ?? TONES.normal;
-    const editable = !state.locked && !!state.onSet;
-    const { lower, upper } = state;
-    background.replaceChildren();
-    annotation.replaceChildren();
+  function drawSpan(bounds, { left, right, noteX, color, markerColor, editable = false, range, comparedBounds }) {
+    const { lower, upper } = bounds;
     if (lower && upper) {
       const top = Math.min(yFor(upper.step), yFor(lower.step));
       const bottom = Math.max(yFor(upper.step), yFor(lower.step));
       background.append(svgElement('rect', {
-        x: BAND_LEFT, y: top, width: BAND_RIGHT - BAND_LEFT, height: bottom - top,
+        x: left, y: top, width: right - left, height: bottom - top,
         fill: color.fill, stroke: color.stroke, 'stroke-width': '.8', rx: 2,
+        ...(range ? { 'data-range': range } : {}),
       }));
     }
 
@@ -106,9 +107,9 @@ export async function mountRangeStaff(container, options) {
     const highestVisible = editable ? maxStep : Math.max(topStep, lower?.step ?? topStep, upper?.step ?? topStep);
     const lowestBound = Math.min(lower?.step ?? bottomStep, upper?.step ?? bottomStep);
     const highestBound = Math.max(lower?.step ?? topStep, upper?.step ?? topStep);
-    const guide = step => horizontal(BAND_LEFT, BAND_RIGHT, yFor(step), '#81968d', .65,
+    const guide = step => horizontal(left, right, yFor(step), '#81968d', .65,
       { 'stroke-dasharray': '2 3', opacity: .63 });
-    const ledger = step => horizontal(NOTE_X - 12, NOTE_X + 13, yFor(step), INK, 1.15);
+    const ledger = step => horizontal(noteX - 12, noteX + 13, yFor(step), INK, 1.15);
     for (let step = bottomStep - 2; step >= lowestVisible; step -= 2) {
       background.append(guide(step));
       if (step >= lowestBound) annotation.append(ledger(step));
@@ -119,35 +120,65 @@ export async function mountRangeStaff(container, options) {
     }
 
     for (const endpoint of ['lower', 'upper']) {
-      const pitch = state[endpoint];
+      const pitch = bounds[endpoint];
       if (!pitch) continue;
       const y = yFor(pitch.step);
       const selected = editable && state.active === endpoint;
-      const markerColor = selected ? ACTIVE : state.tone === 'normal' ? INK : color.stroke;
-      const group = svgElement('g', { 'data-endpoint': endpoint, 'data-staff-step': pitch.step, fill: markerColor });
+      const group = svgElement('g', {
+        'data-endpoint': endpoint, 'data-staff-step': pitch.step, fill: selected ? ACTIVE : markerColor,
+        ...(range ? { 'data-range-note': range } : {}),
+      });
       if (editable) {
-        group.append(horizontal(BAND_LEFT, BAND_RIGHT, y, selected ? ACTIVE : color.stroke, selected ? 1.15 : .6,
+        group.append(horizontal(left, right, y, selected ? ACTIVE : color.stroke, selected ? 1.15 : .6,
           { opacity: selected ? .7 : .57 }));
         group.append(svgElement('rect', {
-          x: BAND_RIGHT - 1, y: y - 4, width: 10, height: 8, rx: 2,
+          x: right - 1, y: y - 4, width: 10, height: 8, rx: 2,
           fill: selected ? ACTIVE : '#fffef9', stroke: ACTIVE, 'stroke-width': .9,
         }));
       }
-      const head = svgElement('text', { x: NOTE_X - 6, y, 'font-family': 'Bravura', 'font-size': 40 });
+      const head = svgElement('text', { x: noteX - 6, y, 'font-family': 'Bravura', 'font-size': 40 });
       head.textContent = vf.Glyphs.noteheadBlack;
       group.append(head);
-      const accidentalGlyph = {
+      // Disambiguate a natural alongside an altered note on the same line or space.
+      const needsNatural = pitch.accidental === 0 && comparedBounds && ['lower', 'upper'].some(side =>
+        comparedBounds[side]?.step === pitch.step && comparedBounds[side].accidental);
+      const accidentalGlyph = needsNatural ? vf.Glyphs.accidentalNatural : {
         '-2': vf.Glyphs.accidentalDoubleFlat, '-1': vf.Glyphs.accidentalFlat,
         1: vf.Glyphs.accidentalSharp, 2: vf.Glyphs.accidentalDoubleSharp,
       }[pitch.accidental];
       if (accidentalGlyph) {
         const accidental = svgElement('text', {
-          x: NOTE_X - (pitch.accidental === -2 ? 31 : 21), y, 'font-family': 'Bravura', 'font-size': 40,
+          x: noteX - (pitch.accidental === -2 ? 31 : 21), y, 'font-family': 'Bravura', 'font-size': 40,
         });
         accidental.textContent = accidentalGlyph;
         group.append(accidental);
       }
       annotation.append(group);
+    }
+  }
+
+  function draw() {
+    const editable = !state.locked && !!state.onSet;
+    const { reference } = state;
+    background.replaceChildren();
+    annotation.replaceChildren();
+    if (state.locked && reference?.lower && reference.upper) {
+      const left = CENTER - COMPARISON_GAP / 2;
+      const right = CENTER + COMPARISON_GAP / 2;
+      drawSpan(state, {
+        left: BAND_LEFT, right: left, noteX: (BAND_LEFT + left) / 2,
+        color: TONES.normal, markerColor: INK, range: 'entered', comparedBounds: reference,
+      });
+      drawSpan(reference, {
+        left: right, right: BAND_RIGHT, noteX: (right + BAND_RIGHT) / 2,
+        color: REFERENCE_TONE, markerColor: REFERENCE_TONE.stroke, range: 'reference', comparedBounds: state,
+      });
+    } else {
+      const color = TONES[state.tone] ?? TONES.normal;
+      drawSpan(state, {
+        left: BAND_LEFT, right: BAND_RIGHT, noteX: NOTE_X, color,
+        markerColor: state.tone === 'normal' ? INK : color.stroke, editable,
+      });
     }
     host.setAttribute('aria-label', state.label ?? 'Instrument range');
     hit.style.pointerEvents = editable ? 'all' : 'none';
