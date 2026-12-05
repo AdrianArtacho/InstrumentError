@@ -82,3 +82,12 @@ test('return context cannot change the site, destination path, language or previ
   assert.deepEqual(Object.fromEntries(back.searchParams), { lang: 'de', instruments: 'viola' });
   assert.throws(() => follow('__proto__', root, 'spot'), RangeError);
 });
+
+test('a fullscreen offer follows the current drill back to the original quiz', () => {
+  const source = root + 'note-entry.html?quiz=&fullscreen=1&instruments=viola';
+  const intermediate = follow('interval', source, 'written-to-sounding');
+  assert.equal(intermediate.searchParams.get('fullscreen'), '1');
+  const back = follow('spot', intermediate, 'interval');
+  assert.equal(back.searchParams.get('fullscreen'), '1');
+  assert.equal(back.searchParams.has('instruments'), false);
+});

@@ -35,6 +35,8 @@ Browser storage is device/browser specific; clearing site data removes saved pro
 
 Open **Übungen / Exercises** from any drill to switch between Spot errors, range practice and transposition practice. Instrument filters travel with you, and each drill keeps its own round progress.
 
+Use **Vollbild / Fullscreen** in the header of any drill to enter or leave fullscreen. You can still open the exercise menu in fullscreen. If navigation exits fullscreen, click the button again on the next page.
+
 The round counter shows how many questions you’ve mastered. A correct answer takes that question out of the round. Missed questions stay in the set and come back in random order, with other questions in between when possible. Once every question is right, **New round** refills the set and starts the counter again. Progress stays in this browser when you reload or return later.
 
 The drills track rounds independently. The selected instruments, written versus sounding range, and each direction of note entry all have their own progress. **Spot errors** draws ten examples across the selected error types for each set. A boundary round has one question per instrument; a range judgment round has one correct and one incorrect diagram per instrument. Interval practice has one question per instrument, and note entry has three per instrument in each direction.
@@ -67,7 +69,7 @@ Open Settings, choose instruments and error types, and copy the exercise link sh
 
 - `instruments`: comma-separated instrument IDs or family IDs (`strings`, `woodwinds`, `brass`, `percussion`). Mix families and individual IDs as needed.
 - `errors`: comma-separated rule IDs: `written-range`, `wind-chord`, `tied-accent`, `technique-conflict`, `transposition`.
-- `fullscreen=1`: offers a Start fullscreen button. Browsers require a click to enter native fullscreen.
+- `fullscreen=1`: highlights the fullscreen option with a Start fullscreen label. Browsers require a click to enter native fullscreen.
 
 Omitting either filter includes all items in that category. The app uses only instruments that support at least one selected error type. Invalid selections fall back to regular settings. Filtered links save progress separately from ordinary practice.
 

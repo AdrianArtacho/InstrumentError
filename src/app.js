@@ -8,8 +8,9 @@ import { renderScore } from './notation.js?v=1.4.1';
 import { TEXT } from './i18n.js?v=1.8.0';
 import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
 import { spotCards } from './spot-cards.js?v=1.8.0';
-import { createExerciseMenu } from './exercise-menu.js?v=1.9.0';
-import { exerciseUrl } from './exercise-routes.js?v=1.9.0';
+import { createExerciseMenu } from './exercise-menu.js?v=1.9.1';
+import { exerciseUrl } from './exercise-routes.js?v=1.9.1';
+import { createFullscreenControl } from './fullscreen-control.js?v=1.9.1';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -77,8 +78,7 @@ function translatePage() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $('language-button').textContent = lang() === 'de' ? 'EN' : 'DE';
   $('language-button').setAttribute('aria-label', lang() === 'de' ? 'Switch to English' : 'Zu Deutsch wechseln');
-  $('fullscreen-button').setAttribute('aria-label', t(document.fullscreenElement ? 'exitFullscreen' : 'fullscreen'));
-  $('fullscreen-button').title = t(document.fullscreenElement ? 'exitFullscreen' : 'fullscreen');
+  fullscreenControl.update(lang());
   for(const [id,key] of [['settings-button','settings'],['progress-button','progress']]) { $(id).setAttribute('aria-label',t(key)); $(id).title=t(key); }
   document.querySelector('.answer-section').setAttribute('aria-label',t('answerPrompt'));
   document.querySelectorAll('.icon-button.dialog-close').forEach(el => el.setAttribute('aria-label', t('close')));
@@ -428,17 +428,9 @@ $('export-button').addEventListener('click',()=>{
 $('share-fullscreen').checked=exercise.fullscreen;
 $('share-fullscreen').addEventListener('change',renderFilters);
 $('share-url').addEventListener('focus',()=> $('share-url').select());
-$('fullscreen-start').hidden=!exercise.fullscreen;
-$('fullscreen-start').addEventListener('click',()=> $('fullscreen-button').click());
-$('fullscreen-button').addEventListener('click',async()=>{
-  try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else throw new Error('Fullscreen unavailable');}
-  catch{notice='noFullscreen';updateStorageNotice();}
-});
-document.addEventListener('fullscreenchange',()=>{
-  if(document.fullscreenElement)$('fullscreen-start').hidden=true;
-  const key=document.fullscreenElement?'exitFullscreen':'fullscreen';
-  $('fullscreen-button').setAttribute('aria-label',t(key));
-  $('fullscreen-button').title=t(key);
+const fullscreenControl = createFullscreenControl({
+  button: $('fullscreen-button'), offerButton: $('fullscreen-start'), offered: exercise.fullscreen,
+  onUnavailable() { notice = 'noFullscreen'; updateStorageNotice(); },
 });
 document.querySelectorAll('.dialog-close').forEach(button=>button.addEventListener('click',()=>button.closest('dialog').close()));
 document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();}}));

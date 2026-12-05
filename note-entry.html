@@ -8,7 +8,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=1.6.0">
   <link rel="stylesheet" href="./note-entry.css?v=1.6.0">
-  <link rel="stylesheet" href="./exercise-menu.css?v=1.9.0">
+  <link rel="stylesheet" href="./exercise-menu.css?v=1.9.1">
 </head>
 <body class="entry-page">
   <main class="entry-main">
@@ -17,6 +17,10 @@
         <a id="back-to-quiz" href="./index.html" data-copy="back">← Fehler erkennen</a>
         <div class="exercise-menu-tools">
           <button id="exercise-menu-button" class="exercise-menu-button" type="button">Übungen</button>
+          <button id="fullscreen-button" class="exercise-menu-button exercise-fullscreen-button" type="button" aria-label="Vollbild" title="Vollbild">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M8 3H3v5m9-5h5v5M3 12v5h5m9-5v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-fullscreen-label>Vollbild</span>
+          </button>
           <button id="entry-language" class="language-button" type="button" aria-label="Switch to English">EN</button>
         </div>
       </nav>
@@ -62,7 +66,10 @@
     </div>
     <p id="entry-staff-help" class="entry-staff-help" data-copy="help">Klicke auf eine Linie oder einen Zwischenraum. ↑ und ↓ verschieben die Note; ← und → wählen das Vorzeichen.</p>
     <div class="entry-footer">
-      <div id="entry-feedback" class="entry-feedback" role="status"></div>
+      <div class="entry-feedback">
+        <div id="entry-feedback" role="status"></div>
+        <p id="fullscreen-status" class="exercise-fullscreen-status" role="status" hidden></p>
+      </div>
       <div id="entry-actions" class="entry-actions">
         <button type="button" id="entry-solution" class="secondary-button" hidden></button>
         <button type="button" id="entry-check" class="primary-button" data-copy="check" disabled>Prüfen</button>
@@ -71,6 +78,6 @@
     </div>
   </main>
   <script src="./vendor/vexflow.js"></script>
-  <script type="module" src="./src/note-entry-app.js?v=1.9.0"></script>
+  <script type="module" src="./src/note-entry-app.js?v=1.9.1"></script>
 </body>
 </html>

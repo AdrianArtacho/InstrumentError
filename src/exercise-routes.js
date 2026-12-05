@@ -41,6 +41,8 @@ export function exerciseUrl(target, { current, url, language, instrumentIds, qui
 
   if (target === 'spot') {
     copyFields(hasQuizContext ? returnQuery : params, next.searchParams, QUIZ_FIELDS);
+    // Fullscreen is a display preference, not part of the saved quiz identity.
+    if (['1', 'true'].includes(params.get('fullscreen'))) next.searchParams.set('fullscreen', '1');
   } else {
     if (instrumentIds === undefined) copyFields(params, next.searchParams, ['instruments']);
     else if (instrumentIds.length) next.searchParams.set('instruments', instrumentIds.join(','));

@@ -4,7 +4,8 @@ import { mountEntryStaff } from './entry-staff.js?v=1.6.0';
 import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
 import { noteEntryCards } from './mastery-cards.js?v=1.8.0';
 import { loadState } from './session.js?v=1.3.0';
-import { createExerciseMenu } from './exercise-menu.js?v=1.9.0';
+import { createExerciseMenu } from './exercise-menu.js?v=1.9.1';
+import { createFullscreenControl, fullscreenOffered } from './fullscreen-control.js?v=1.9.1';
 
 const COPY = {
   de: {
@@ -37,6 +38,9 @@ const COPY = {
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+const fullscreen = createFullscreenControl({
+  button: $('fullscreen-button'), offered: fullscreenOffered(params), status: $('fullscreen-status'),
+});
 const forward = 'written-to-sounding';
 const reverse = 'sounding-to-written';
 const direction = params.get('direction') === reverse ? reverse : forward;
@@ -80,6 +84,7 @@ function update() {
   const copy = c();
   const progress = deck.progress();
   document.documentElement.lang = lang;
+  fullscreen.update(lang);
   document.querySelectorAll('[data-copy]').forEach(node => { node.textContent = copy[node.dataset.copy]; });
   $('entry-language').textContent = lang === 'de' ? 'EN' : 'DE';
   $('entry-language').setAttribute('aria-label', lang === 'de' ? 'Switch to English' : 'Zu Deutsch wechseln');

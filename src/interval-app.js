@@ -2,7 +2,8 @@ import { FAMILIES, INSTRUMENTS, getInstrument } from './instruments.js';
 import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
 import { intervalCards } from './mastery-cards.js?v=1.8.0';
 import { loadState } from './session.js?v=1.3.0';
-import { createExerciseMenu } from './exercise-menu.js?v=1.9.0';
+import { createExerciseMenu } from './exercise-menu.js?v=1.9.1';
+import { createFullscreenControl, fullscreenOffered } from './fullscreen-control.js?v=1.9.1';
 
 const COPY = {
   de: {
@@ -38,6 +39,9 @@ const COPY = {
 const $ = id => document.getElementById(id);
 const group = $('interval-options');
 const params = new URLSearchParams(location.search);
+const fullscreen = createFullscreenControl({
+  button: $('fullscreen-button'), offered: fullscreenOffered(params), status: $('fullscreen-status'),
+});
 const exerciseMenu = createExerciseMenu({ trigger: $('exercise-menu-button'), current: 'interval' });
 const tokens = params.getAll('instruments').flatMap(value => value.split(',')).map(value => value.trim()).filter(Boolean);
 const selection = INSTRUMENTS.filter(item => tokens.includes(item.id) || tokens.includes(item.family)).map(item => item.id);
@@ -104,6 +108,7 @@ function update() {
   const text = copy();
   const progress = deck.progress();
   document.documentElement.lang = language;
+  fullscreen.update(language);
   document.title = 'InstrumentError · ' + text.current;
   document.querySelectorAll('[data-copy]').forEach(node => { node.textContent = text[node.dataset.copy]; });
   $('interval-language').textContent = language === 'de' ? 'EN' : 'DE';

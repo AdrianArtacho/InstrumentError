@@ -5,7 +5,8 @@ import { mountRangeStaff } from './range-staff.js?v=1.7.3';
 import { loadState } from './session.js?v=1.3.0';
 import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
 import { rangeCards } from './mastery-cards.js?v=1.8.0';
-import { createExerciseMenu } from './exercise-menu.js?v=1.9.0';
+import { createExerciseMenu } from './exercise-menu.js?v=1.9.1';
+import { createFullscreenControl, fullscreenOffered } from './fullscreen-control.js?v=1.9.1';
 
 const COPY = {
   de: {
@@ -58,6 +59,9 @@ const COPY = {
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+const fullscreen = createFullscreenControl({
+  button: $('fullscreen-button'), offered: fullscreenOffered(params), status: $('fullscreen-status'),
+});
 const mode = params.get('mode') === 'set' ? 'set' : 'judge';
 const pitchView = params.get('pitch') === 'sounding' ? 'sounding' : 'written';
 const constructing = mode === 'set';
@@ -108,6 +112,7 @@ function updateLinks() {
 function update() {
   const t = copy();
   document.documentElement.lang = lang;
+  fullscreen.update(lang);
   document.title = 'InstrumentError · ' + (constructing ? t.set : t.judge);
   for (const node of document.querySelectorAll('[data-copy]')) node.textContent = t[node.dataset.copy];
   $('range-language').textContent = lang === 'de' ? 'EN' : 'DE';

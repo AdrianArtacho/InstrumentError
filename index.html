@@ -8,7 +8,7 @@
   <title>InstrumentError · Instrumentation training</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=1.6.0">
-  <link rel="stylesheet" href="./exercise-menu.css?v=1.9.0">
+  <link rel="stylesheet" href="./exercise-menu.css?v=1.9.1">
 </head>
 <body class="training-app">
   <a class="skip-link" href="#question-heading" data-i18n="skip">Zur Aufgabe</a>
@@ -33,7 +33,7 @@
         <button id="fullscreen-start" class="secondary-button" data-i18n="startFullscreen" hidden>Vollbild starten</button>
           <button class="icon-button" id="settings-button" aria-label="Einstellungen" title="Einstellungen">⚙</button>
           <button class="icon-button" id="progress-button" aria-label="Fortschritt" title="Fortschritt">▥</button>
-          <button class="icon-button" id="fullscreen-button" aria-label="Vollbild" title="Vollbild">⛶</button>
+          <button class="icon-button" id="fullscreen-button" type="button" aria-label="Vollbild" title="Vollbild">⛶</button>
           <button class="language-button" id="language-button" aria-label="Switch to English">EN</button>
         </nav>
       </div>
@@ -120,6 +120,6 @@
 <dialog id="new-session-dialog" class="app-dialog small-dialog"><div class="dialog-heading"><h2 data-i18n="newSessionQuestion">Neue Sitzung beginnen?</h2><button class="dialog-close icon-button" aria-label="Schließen">×</button></div><p data-i18n="newSessionHint">Die aktuelle Sitzung bleibt im Gesamtfortschritt erhalten. Punkte, Serie und Übungsrunde starten neu.</p><div class="dialog-actions"><button class="secondary-button dialog-close" data-i18n="cancel">Abbrechen</button><button id="confirm-new-session" class="primary-button" data-i18n="startSession">Neue Sitzung starten</button></div></dialog>
   <noscript><p class="noscript">Please enable JavaScript to use InstrumentError.</p></noscript>
   <script src="./vendor/vexflow.js"></script>
-  <script type="module" src="./src/app.js?v=1.9.0"></script>
+  <script type="module" src="./src/app.js?v=1.9.1"></script>
 </body>
 </html>

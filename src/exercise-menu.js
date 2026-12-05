@@ -1,4 +1,4 @@
-import { exerciseUrl } from './exercise-routes.js?v=1.9.0';
+import { exerciseUrl } from './exercise-routes.js?v=1.9.1';
 
 const GROUPS = [
   ['notation', ['spot']],
